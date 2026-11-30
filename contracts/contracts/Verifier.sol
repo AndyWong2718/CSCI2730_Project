@@ -11,7 +11,7 @@ contract Verifier {
     error EmptyDocHash();
     error AlreadyRecorded(DocHash docHash, address issuer);
     error FileTypeTooLong();
-    error DocDescriptionTooLong();
+    error DescriptionTooLong();
     
     mapping(DocHash => mapping(address => Record)) private records;
 
@@ -44,7 +44,7 @@ contract Verifier {
             revert FileTypeTooLong();
         } 
         if (bytes(description).length > MAX_DESC_BYTES) { 
-            revert DocDescriptionTooLong();
+            revert DescriptionTooLong();
         }
 
         Record memory record = RecordLib.make(
@@ -64,7 +64,7 @@ contract Verifier {
     ) external view returns (VerifyResult memory) {
         Record storage rec = records[docHash][issuer];
         return VerifyResult({
-            exists: !rec.isEmpty(),
+            isRecorded: !rec.isEmpty(),
             record: rec
         });
     }

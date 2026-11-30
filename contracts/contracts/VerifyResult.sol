@@ -4,6 +4,6 @@ pragma solidity ^0.8.20;
 import {Record} from "./Record.sol";
 
 struct VerifyResult {
-    bool exists;
+    bool isRecorded;
     Record record;
 }

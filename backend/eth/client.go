@@ -1,3 +1,4 @@
+// TODO
 package eth
 
 import (
@@ -27,7 +28,7 @@ type Client struct {
 }
 
 type VerificationResult struct {
-	Exists      bool   `json:"exists"`
+	IsRecorded  bool   `json:"isRecorded"`
 	Timestamp   uint64 `json:"timestamp"`
 	FileType    string `json:"fileType"`
 	Description string `json:"description"`
@@ -135,7 +136,7 @@ func (c *Client) VerifyByIssuer(ctx context.Context, docHash [32]byte, issuer co
 	}
 
 	return VerificationResult{
-		Exists:      res.Exists,
+		IsRecorded:      res.IsRecorded,
 		Timestamp:   ts,
 		FileType:    res.Record.FileType,
 		Description: res.Record.Description,
