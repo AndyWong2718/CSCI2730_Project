@@ -42,7 +42,6 @@ func decodeContractError(contractABI *abi.ABI, err error) error {
 		"EmptyDocHash",
 		"AlreadyRecorded",
 		"FileTypeTooLong",
-		"DocDescriptionTooLong",
 		"DescriptionTooLong",
 	} {
 		if strings.Contains(msg, name) {
@@ -63,7 +62,7 @@ func mapErrorName(name string, original error) error {
 		return fmt.Errorf("%w: %v", ErrAlreadyRecorded, original)
 	case "FileTypeTooLong":
 		return fmt.Errorf("%w: %v", ErrFileTypeTooLong, original)
-	case "DocDescriptionTooLong", "DescriptionTooLong":
+	case "DescriptionTooLong":
 		return fmt.Errorf("%w: %v", ErrDescriptionTooLong, original)
 	default:
 		return nil
