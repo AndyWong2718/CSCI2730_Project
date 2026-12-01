@@ -58,7 +58,7 @@ contract Verifier {
         emit HashRecorded(docHash, msg.sender, record.timestamp, record.fileType, record.description);
     }
 
-    function verifyByIssuer(
+    function verifyDoc(
         DocHash docHash,
         address issuer
     ) external view returns (VerifyResult memory) {
