@@ -30,7 +30,5 @@
 # Snapshot cheatcodes output
 /snapshots
 
-
-# Temporary abigen extraction files
-*.abi
-*.bin
+# Ignore local Hardhat Ignition deployments
+ignition/deployments/chain-31337
