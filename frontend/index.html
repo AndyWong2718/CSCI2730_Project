@@ -3,58 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Verifier — Viem Browser Test</title>
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-      section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-      h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
-      label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; }
-      input[type="text"] { width: 100%; box-sizing: border-box; padding: 0.45rem; font-family: monospace; }
-      button { padding: 0.45rem 0.9rem; margin-right: 0.5rem; margin-top: 0.25rem; cursor: pointer; }
-      pre { background: #111; color: #eaeaea; padding: 1rem; border-radius: 6px; overflow-x: auto; max-height: 360px; font-size: 0.85rem; }
-      .meta { font-family: monospace; font-size: 0.85rem; color: #444; }
-    </style>
+    <title>Document Verifier</title>
   </head>
   <body>
-    <h1>Verifier Contract — Viem Test Harness</h1>
-    <p id="envInfo" class="meta"></p>
-
-    <section>
-      <h2>1. Wallet &amp; Document Hash</h2>
-      <button id="btnConnect" type="button">Connect MetaMask</button>
-      <span id="walletStatus" class="meta">Not connected (reads still work)</span>
-      <hr />
-      <label>
-        Pick a file to SHA-256 locally:
-        <input id="fileInput" type="file" />
-      </label>
-      <label>
-        Document Hash (bytes32 hex):
-        <input id="docHashInput" type="text" placeholder="0x... (64 hex chars)" />
-      </label>
-      <button id="btnSampleHash" type="button">Use Random 32-Byte Hash</button>
-    </section>
-
-    <section>
-      <h2>2. Write — Record Hash (MetaMask)</h2>
-      <label>File Type: <input id="fileTypeInput" type="text" value="pdf" /></label>
-      <label>Description: <input id="descInput" type="text" value="Browser viem test" /></label>
-      <button id="btnRecord" type="button">Record Hash</button>
-    </section>
-
-    <section>
-      <h2>3. Read — Verify &amp; Search Logs (Wallet-Free)</h2>
-      <label>
-        Issuer Address (for Verify by Issuer):
-        <input id="issuerInput" type="text" placeholder="0x..." />
-      </label>
-      <button id="btnVerify" type="button">Verify by Issuer</button>
-      <button id="btnFindAll" type="button">Find All Records by Hash</button>
-      <button id="btnClearLog" type="button">Clear Output</button>
-    </section>
-
-    <pre id="output">Ready. Click any action above to run a test.</pre>
-
-    <script type="module" src="/src/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
