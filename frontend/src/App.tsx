@@ -12,7 +12,6 @@ import {
     checkContractDeployment,
     connectAndFetchWalletInfo,
     formatLogEntry,
-    generateRandomHash,
     hashLocalFile,
     parseDocHash,
     parseIssuerAddress,
@@ -112,7 +111,7 @@ export default function App() {
         });
     }
 
-    return (
+        return (
         <main style={{ padding: "1.5rem", fontFamily: "sans-serif" }}>
             <h1>Document Verifier</h1>
             <p>
@@ -122,24 +121,39 @@ export default function App() {
 
             <WalletSection
                 walletStatus={walletStatus}
-                onConnect={() => void runAction("connectIssuerWallet", connectWalletAndShowOnUI)}
+                onConnect={() =>
+                    void runAction("connectIssuerWallet", connectWalletAndShowOnUI)
+                }
             />
+            <hr></hr>
+            <div
+                style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))",
+                    gap: "2rem",
+                    alignItems: "start",
+                }}
+            >
+                <div style={{ minWidth: 0 }}>
+                    <RecordHashSection
+                        form={formRecord}
+                        onUpdateForm={(patch) => updateForm(setFormRecord, patch)}
+                        onFileChange={(e) => handleFileChange(setFormRecord, e)}
+                        onRecordHash={handleRecordHash}
+                    />
+                </div>
 
-            <RecordHashSection
-                form={formRecord}
-                onUpdateForm={(patch) => updateForm(setFormRecord, patch)}
-                onFileChange={(e) => handleFileChange(setFormRecord, e)}
-                onRecordHash={handleRecordHash}
-            />
-
-            <VerifyDocSection
-                form={formVerify}
-                onUpdateForm={(patch) => updateForm(setFormVerify, patch)}
-                onFileChange={(e) => handleFileChange(setFormVerify, e)}
-                onVerifyDoc={handleVerifyDoc}
-            />
-
-            <FindRecordsSection onFindRecords={handleFindRecordsByHash} />
+                <div style={{ minWidth: 0 }}>
+                    <VerifyDocSection
+                        form={formVerify}
+                        onUpdateForm={(patch) => updateForm(setFormVerify, patch)}
+                        onFileChange={(e) => handleFileChange(setFormVerify, e)}
+                        onVerifyDoc={handleVerifyDoc}
+                        onFindRecords={handleFindRecordsByHash}
+                    />
+                </div>
+            </div>
         </main>
     );
+
 }
