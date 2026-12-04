@@ -1,7 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import type { DocFormState } from "../types";
-import { runAsyncWithErrCaught } from "../../utils/utils";
-import { parseDocHash } from "../../utils/docUtils";
+
 
 interface RecordHashSectionProps {
     form: DocFormState;

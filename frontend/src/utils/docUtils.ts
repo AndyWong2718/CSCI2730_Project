@@ -35,13 +35,15 @@ export function parseIssuerAddress(input: string): Address | null {
 
 export async function hashLocalFile(
     file: File,
-): Promise<{ fileName: string; bytes: number; ext: string; docHash: DocHash }> {
+): Promise<{ filename: string; bytes: number; ext: string; docHash: DocHash }> {
     const docHash = await hashFileSha256(file);
-    const ext = file.name.includes(".")
-        ? (file.name.split(".").pop() ?? "")
-        : "";
-    return { fileName: file.name, bytes: file.size, ext, docHash };
+    const dotIndex = file.name.lastIndexOf(".");
+    const filename = dotIndex === -1 ? file.name : file.name.slice(0, dotIndex);
+    const ext = dotIndex === -1 ? "" : file.name.slice(dotIndex + 1);
+
+    return { filename, bytes: file.size, ext, docHash };
 }
+
 
 export async function connectWalletAndFetchAccountInfo() {
     const { account } = await connectIssuerWalletAndAccount();

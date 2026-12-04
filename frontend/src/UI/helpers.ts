@@ -21,11 +21,12 @@ export function handleFileChange<S>(
     const file = e.target.files?.[0];
     if (!file) return;
     void runAsyncWithErrCaught("hashFileSha256", async () => {
-        const { fileName, bytes, ext, docHash } = await hashLocalFile(file);
+        const { filename, bytes, ext, docHash } = await hashLocalFile(file);
         updateForm(setForm, {
             docHash,
+            description: "filename: " + filename,
             fileType: ext || "(no file extension)",
         });
-        log("Hashed File Locally", { fileName, bytes, docHash });
+        log("Hashed File Locally", { filename, bytes, docHash });
     });
 }

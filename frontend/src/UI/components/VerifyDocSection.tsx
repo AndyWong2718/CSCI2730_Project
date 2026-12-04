@@ -5,7 +5,6 @@ import { parseDocHash, parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
 import { VerifyResultCard, type VerifyOutput, } from "./VerifyResultCard";
 import * as msg from "../messages"
-import { updateForm } from "../helpers";
 
 interface VerifyDocSectionProps {
     form: DocFormState;
