@@ -73,8 +73,8 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
                 }}
             >
                 {output.verified
-                    ? (output.isWithIssuer ? "Document Verified" : "Document Issued by:")
-                    : "Document Not Verified"}
+                    ? (output.isWithIssuer ? "Document Is Verified" : "Document Is Issued by:")
+                    : "Document Is Not Verified"}
             </div>
 
             {records.map((record, index) => (

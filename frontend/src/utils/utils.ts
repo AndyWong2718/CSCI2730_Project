@@ -28,5 +28,6 @@ export async function runAsyncWithErrCaught(
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         log(`ERROR (${label})`, { error: message });
+        alert(message) // alert the error message to user e.g. same record hash for the same user, description too long, can be checked in mapVerifierError
     }
 }
