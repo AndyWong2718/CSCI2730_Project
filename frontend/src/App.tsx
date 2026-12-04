@@ -24,6 +24,10 @@ import {
 } from "./utils/docUtils";
 import { RecordHashSection } from "./components/RecordHashSection";
 import { VerifyDocSection } from "./components/VerifyDocSection";
+import {
+    VerifyResultCard,
+    type VerifyOutput,
+} from "./components/VerifyResultCard";
 
 export default function App() {
     const [connectedAccount, setConnectedAccount] = useState<string | null>(
@@ -32,6 +36,7 @@ export default function App() {
     const [walletStatus, setWalletStatus] = useState(false);
     const [formRecord, setFormRecord] = useState<DocFormState>(INITIAL_FORM);
     const [formVerify, setFormVerify] = useState<DocFormState>(INITIAL_FORM);
+    const [verifyOutput, setVerifyOutput] = useState<VerifyOutput | null>(null);
 
     function updateForm<S>(
         setForm: Dispatch<SetStateAction<S>>,
@@ -165,19 +170,35 @@ export default function App() {
     }
 
     function handleVerifyDoc(): void {
+        setVerifyOutput(null);
         void runAction("verifyDoc", async () => {
             const hash = parseDocHash(formVerify.docHash);
             const validIssuer = parseIssuerAddress(formVerify.issuer);
             const result = await verifyDoc(hash, validIssuer);
             log("verifyDoc Result", result);
+
+            const isVerified = Boolean(result.isRecorded);
+
+            setVerifyOutput({
+                verified: isVerified,
+                records: isVerified
+                    ? [result.record as unknown as Record<string, unknown>]
+                    : [],
+            });
         });
     }
 
     function handleFindRecordsByHash(): void {
+        setVerifyOutput(null);
         void runAction("findRecordsByHash", async () => {
             const docHash = parseDocHash(formVerify.docHash);
             const records = await findRecordsByHash(docHash);
             log(`findRecordsByHash (${records.length} found)`, records);
+
+            setVerifyOutput({
+                verified: records.length > 0,
+                records: records as unknown as Record<string, unknown>[],
+            });
         });
     }
 
@@ -227,6 +248,7 @@ export default function App() {
                         onVerifyDoc={handleVerifyDoc}
                         onFindRecords={handleFindRecordsByHash}
                     />
+                    <VerifyResultCard output={verifyOutput} />
                 </div>
             </div>
         </main>
