@@ -1,3 +1,4 @@
+import "viem/window";
 import {
     useState,
     useEffect,
@@ -15,100 +16,78 @@ import {
 import { ACTIVE_CHAIN } from "./eth/config";
 import { INITIAL_FORM, type DocFormState } from "./components/types";
 import {
-    checkContractDeployment,
     connectAndFetchWalletInfo,
-    formatLogEntry,
     hashLocalFile,
     parseDocHash,
     parseIssuerAddress,
 } from "./utils/docUtils";
+import { log, runAsyncWithErrCaught } from "./utils/utils.ts";
 import { RecordHashSection } from "./components/RecordHashSection";
 import { VerifyDocSection } from "./components/VerifyDocSection";
-import {
-    VerifyResultCard,
-    type VerifyOutput,
-} from "./components/VerifyResultCard";
+
+function updateForm<S>(
+    setForm: Dispatch<SetStateAction<S>>,
+    patch: Partial<DocFormState>,
+): void {
+    setForm((prev) => ({ ...prev, ...patch }));
+}
+
+function handleFileChange<S>(
+    setForm: Dispatch<SetStateAction<S>>,
+    e: ChangeEvent<HTMLInputElement>,
+): void {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    void runAsyncWithErrCaught("hashFileSha256", async () => {
+        const { fileName, bytes, ext, docHash } = await hashLocalFile(file);
+        updateForm(setForm, {
+            docHash,
+            fileType: ext || "(no file extension)",
+        });
+        log("Hashed File Locally", { fileName, bytes, docHash });
+    });
+}
 
 export default function App() {
     const [connectedAccount, setConnectedAccount] = useState<string | null>(
         null,
     );
-    const [walletStatus, setWalletStatus] = useState(false);
+
+    const [isWalletConnected, setIsWalletConnected] = useState(false);
     const [formRecord, setFormRecord] = useState<DocFormState>(INITIAL_FORM);
     const [formVerify, setFormVerify] = useState<DocFormState>(INITIAL_FORM);
-    const [verifyOutput, setVerifyOutput] = useState<VerifyOutput | null>(null);
-
-    function updateForm<S>(
-        setForm: Dispatch<SetStateAction<S>>,
-        patch: Partial<DocFormState>,
-    ): void {
-        setForm((prev) => ({ ...prev, ...patch }));
-    }
-
-    function log(title: string, payload?: unknown): void {
-        console.log(formatLogEntry(title, payload));
-    }
-
-    async function runAction(
-        label: string,
-        fn: () => Promise<void>,
-    ): Promise<void> {
-        try {
-            await fn();
-        } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            log(`ERROR (${label})`, { error: message });
-        }
-    }
+    // const [verifyOutput, setVerifyOutput] = useState<VerifyOutput | null>(null);
 
     async function connectWalletAndShowOnUI(): Promise<void> {
         log("Requesting MetaMask Authorization & Chain Check...");
         const info = await connectAndFetchWalletInfo();
         setConnectedAccount(info.account);
-        setWalletStatus(true);
-        updateForm(setFormRecord, { issuer: info.account });
+        setIsWalletConnected(true);
         log("MetaMask Authorized", info);
     }
 
     function handleDisconnectWallet(): void {
         setConnectedAccount(null);
-        setWalletStatus(false);
-        updateForm(setFormRecord, { issuer: "" });
+        setIsWalletConnected(false);
         log("Wallet Disconnected");
     }
 
     useEffect(() => {
-        void runAction("RPC Check", async () => {
-            const status = await checkContractDeployment();
-            log("RPC & Contract Check", status);
-        });
-    }, []);
+        updateForm(setFormRecord, { issuer: connectedAccount || "" });
+        if (connectedAccount !== null) {
+            startListenForAccountChange();
+        }
+    }, [connectedAccount]);
 
-    useEffect(() => {
-        if (!connectedAccount) {
+    function startListenForAccountChange() {
+        // call when connectedAccount !== null
+
+        const ethereum = window.ethereum;
+        if (!(ethereum !== undefined && ethereum.removeListener)) {
             return;
         }
-
-        const ethereum = (
-            window as Window & {
-                ethereum?: {
-                    on?: (
-                        event: string,
-                        handler: (...args: unknown[]) => void,
-                    ) => void;
-                    removeListener?: (
-                        event: string,
-                        handler: (...args: unknown[]) => void,
-                    ) => void;
-                };
-            }
-        ).ethereum;
-
-        if (!ethereum?.on || !ethereum?.removeListener) {
-            return;
-        }
-
         const handleAccountsChanged = (rawAccounts: unknown): void => {
+            
             const accounts = rawAccounts as string[];
             const nextAccount = accounts[0];
 
@@ -117,40 +96,22 @@ export default function App() {
                 return;
             }
 
-            if (nextAccount.toLowerCase() !== connectedAccount.toLowerCase()) {
+            if (nextAccount.toLowerCase() !== connectedAccount!.toLowerCase()) {
+                setIsWalletConnected(true);
                 setConnectedAccount(nextAccount);
-                setWalletStatus(true);
-                updateForm(setFormRecord, { issuer: nextAccount });
                 log("MetaMask Account Changed", { account: nextAccount });
-                alert("account changed");
+                alert("account changed and reconnected");
             }
         };
 
+        ethereum.removeListener("accountsChanged", handleAccountsChanged);
         ethereum.on("accountsChanged", handleAccountsChanged);
-
-        return () => {
-            ethereum.removeListener?.("accountsChanged", handleAccountsChanged);
-        };
-    }, [connectedAccount]);
-
-    function handleFileChange<S>(
-        setForm: Dispatch<SetStateAction<S>>,
-        e: ChangeEvent<HTMLInputElement>,
-    ): void {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        void runAction("hashFileSha256", async () => {
-            const { fileName, bytes, ext, docHash } = await hashLocalFile(file);
-            updateForm(setForm, {
-                docHash,
-                fileType: ext || "(no file extension)",
-            });
-            log("Hashed File Locally", { fileName, bytes, docHash });
-        });
     }
 
+    
+
     function handleRecordHash(): void {
-        void runAction("recordHash", async () => {
+        void runAsyncWithErrCaught("recordHash", async () => {
             const docHash = parseDocHash(formRecord.docHash);
             await connectWalletAndShowOnUI();
             log("Simulating & Requesting MetaMask Signature...", {
@@ -169,38 +130,9 @@ export default function App() {
         });
     }
 
-    function handleVerifyDoc(): void {
-        setVerifyOutput(null);
-        void runAction("verifyDoc", async () => {
-            const hash = parseDocHash(formVerify.docHash);
-            const validIssuer = parseIssuerAddress(formVerify.issuer);
-            const result = await verifyDoc(hash, validIssuer);
-            log("verifyDoc Result", result);
+    
 
-            const isVerified = Boolean(result.isRecorded);
-
-            setVerifyOutput({
-                verified: isVerified,
-                records: isVerified
-                    ? [result.record as unknown as Record<string, unknown>]
-                    : [],
-            });
-        });
-    }
-
-    function handleFindRecordsByHash(): void {
-        setVerifyOutput(null);
-        void runAction("findRecordsByHash", async () => {
-            const docHash = parseDocHash(formVerify.docHash);
-            const records = await findRecordsByHash(docHash);
-            log(`findRecordsByHash (${records.length} found)`, records);
-
-            setVerifyOutput({
-                verified: records.length > 0,
-                records: records as unknown as Record<string, unknown>[],
-            });
-        });
-    }
+    
 
     return (
         <main style={{ padding: "1.5rem", fontFamily: "sans-serif" }}>
@@ -221,10 +153,9 @@ export default function App() {
                 <div style={{ minWidth: 0 }}>
                     <RecordHashSection
                         form={formRecord}
-                        isWalletConnected={connectedAccount !== null}
-                        walletStatus={walletStatus}
+                        isWalletConnected={isWalletConnected}
                         onConnectWallet={() =>
-                            void runAction(
+                            void runAsyncWithErrCaught(
                                 "connectIssuerWallet",
                                 connectWalletAndShowOnUI,
                             )
@@ -245,10 +176,7 @@ export default function App() {
                             updateForm(setFormVerify, patch)
                         }
                         onFileChange={(e) => handleFileChange(setFormVerify, e)}
-                        onVerifyDoc={handleVerifyDoc}
-                        onFindRecords={handleFindRecordsByHash}
                     />
-                    <VerifyResultCard output={verifyOutput} />
                 </div>
             </div>
         </main>

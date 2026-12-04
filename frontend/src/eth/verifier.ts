@@ -9,21 +9,27 @@ import {
 	publicClient,
 } from "./clients";
 import { verifierAbi } from './abi/Verifier';
-import type { DocHash, TxHash } from "./VerifierTypes/Common";
+import type { DocHash, VrRecord, TxHash } from "./VerifierTypes/Common";
 import { mapVerifierError } from "./error";
 import { convertLogs } from "./helpers";
 
 
 // Calls the contract's view function verifyDoc over publicClient (eth_call, zero gas, no wallet needed). 
 // Returns a { isRecorded: true, record } or { isRecorded: false }
-export async function verifyDoc(docHash: DocHash, issuer: Address) {
+export async function verifyDoc(
+	docHash: DocHash, 
+	issuer: Address
+): Promise<
+	| { isRecorded: true, record: VrRecord } 
+	| { isRecorded: false, record: undefined }
+>{
 	const { isRecorded, record } = await publicClient.readContract({
 		address: CONTRACT_ADDRESS,
 		abi: verifierAbi,
 		functionName: "verifyDoc",
 		args: [docHash, issuer],
 	});
-	return isRecorded ? { isRecorded: true as const, record } : { isRecorded: false as const };
+	return isRecorded ? { isRecorded: true as const, record } : { isRecorded: false as const, record: undefined };
 }
 
 // Queries historical HashRecorded event logs from DEPLOY_BLOCK 

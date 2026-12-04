@@ -1,0 +1,32 @@
+
+export function formatIntoJson(data: unknown): string {
+    return JSON.stringify(
+        data,
+        (_key, value: unknown) =>
+            typeof value === "bigint" ? value.toString() : value,
+        2,
+    );
+}
+
+export function log(title: string, payload?: unknown): void {
+    const time = new Date().toLocaleTimeString();
+    const body = payload === undefined ? "" : `\n${formatIntoJson(payload)}`;
+    console.log(`[${time}] ${title}${body}\n\n`);
+}
+
+/**
+ * @description run async functions with error being caught and logged
+ * @param label used for logging when error is caught
+ * @param fn any async function
+ */
+export async function runAsyncWithErrCaught(
+    label: string,
+    fn: () => Promise<void>,
+): Promise<void> {
+    try {
+        await fn();
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        log(`ERROR (${label})`, { error: message });
+    }
+}

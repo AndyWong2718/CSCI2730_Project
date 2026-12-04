@@ -1,11 +1,22 @@
-export interface VerifyOutput {
-    verified: boolean;
-    records: Record<string, unknown>[];
-}
+import type { Address } from "viem";
+import type { VrRecord } from "../eth/VerifierTypes/Common";
 
-interface VerifyResultCardProps {
+export type VerifyOutputWithIssuer = {
+    isWithIssuer: true;
+    verified: boolean;
+    record: VrRecord | undefined;
+};
+export type VerifyOutputWithoutIssuer = {
+    isWithIssuer: false;
+    verified: boolean;
+    records: ({issuer: Address} | VrRecord)[];
+};
+
+export type VerifyOutput = VerifyOutputWithIssuer | VerifyOutputWithoutIssuer;
+
+export type VerifyResultCardProps = {
     output: VerifyOutput | null;
-}
+};
 
 function formatLabel(key: string): string {
     return key
@@ -38,6 +49,10 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
     const accentColor = output.verified ? "#2e7d32" : "#c62828";
     const bgColor = output.verified ? "#f1f8e9" : "#ffebee";
 
+    const records = output.isWithIssuer
+        ? (output.record ? [output.record] : [])
+        : (output.records);
+
     return (
         <div
             style={{
@@ -54,15 +69,15 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
                     fontWeight: "bold",
                     fontSize: "1rem",
                     color: accentColor,
-                    marginBottom: output.records.length > 0 ? "0.5rem" : 0,
+                    marginBottom: records.length > 0 ? "0.5rem" : 0,
                 }}
             >
                 {output.verified
-                    ? "Document Verified"
+                    ? (output.isWithIssuer ? "Document Verified" : "Document Issued by:")
                     : "Document Not Verified"}
             </div>
 
-            {output.records.map((record, index) => (
+            {records.map((record, index) => (
                 <div
                     key={index}
                     style={{

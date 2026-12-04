@@ -1,30 +1,77 @@
-import { useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
 import type { DocFormState } from "./types";
+import { log, runAsyncWithErrCaught } from "../utils/utils";
+import { parseDocHash, parseIssuerAddress } from "../utils/docUtils";
+import * as verifier from "../eth/verifier";
+import { VerifyResultCard, type VerifyOutput, } from "./VerifyResultCard";
 
 interface VerifyDocSectionProps {
     form: DocFormState;
     onUpdateForm: (patch: Partial<DocFormState>) => void;
     onFileChange: (e: ChangeEvent<HTMLInputElement>) => void;
-    onVerifyDoc: () => void;
-    onFindRecords: () => void;
+}
+
+function handleVerifyDoc(
+    form: VerifyDocSectionProps["form"], 
+    setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>
+): void {
+    setVerifyOutput(null);
+    void runAsyncWithErrCaught("verifyDoc", async () => {
+        const hash = parseDocHash(form.docHash);
+        const validIssuer = parseIssuerAddress(form.issuer);
+        const result = await verifier.verifyDoc(hash, validIssuer);
+        log("verifyDoc Result", result);
+        setVerifyOutput({
+            isWithIssuer: true, 
+            verified: result.isRecorded,
+            record: result.record
+        });
+    });
+}
+
+function handleFindRecordsByHash(
+    form: VerifyDocSectionProps["form"], 
+    setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>
+): void {
+    setVerifyOutput(null);
+    void runAsyncWithErrCaught("findRecordsByHash", async () => {
+        const docHash = parseDocHash(form.docHash);
+        const records = await verifier.findRecordsByHash(docHash);
+        log(`findRecordsByHash (${records.length} found)`, records);
+        const found: boolean = records.length > 0;
+        setVerifyOutput({
+            isWithIssuer: false,
+            verified: found,
+            records: records.map(
+                (record) => { return {
+                    issuer: record.issuer, 
+                    timestamp: record.timestamp,
+                    fileType: record.fileType,
+                    description: record.description,
+                }; }) 
+        });
+    });
+    
+
 }
 
 export function VerifyDocSection({
     form,
     onUpdateForm,
     onFileChange,
-    onVerifyDoc,
-    onFindRecords,
 }: VerifyDocSectionProps) {
     const [withIssuer, setWithIssuer] = useState(true);
+    const [verifyOutput, setVerifyOutput] = useState<VerifyOutput | null>(null);
 
     function handleSubmit(): void {
         if (withIssuer) {
-            onVerifyDoc();
+            handleVerifyDoc(form, setVerifyOutput);
         } else {
-            onFindRecords();
+            handleFindRecordsByHash(form, setVerifyOutput);
         }
     }
+    console.log("test0" + JSON.stringify(verifyOutput, 
+        (key, value) => typeof value === "bigint" ? value.toString() : value));
 
     return (
         <section style={{ marginBottom: "1rem" }}>
@@ -75,6 +122,7 @@ export function VerifyDocSection({
             <button onClick={handleSubmit}>
                 {withIssuer ? "Verify Doc" : "Find All Records"}
             </button>
+            <VerifyResultCard output={verifyOutput} />
         </section>
     );
 }

@@ -4,7 +4,6 @@ import type { DocFormState } from "./types";
 interface RecordHashSectionProps {
     form: DocFormState;
     isWalletConnected: boolean;
-    walletStatus: boolean;
     onConnectWallet: () => void;
     onDisconnectWallet: () => void;
     onUpdateForm: (patch: Partial<DocFormState>) => void;
@@ -15,7 +14,6 @@ interface RecordHashSectionProps {
 export function RecordHashSection({
     form,
     isWalletConnected,
-    walletStatus,
     onConnectWallet,
     onDisconnectWallet,
     onUpdateForm,
@@ -42,7 +40,7 @@ export function RecordHashSection({
                 >
                     {isWalletConnected ? "Disconnect Wallet" : "Connect Wallet"}
                 </button>
-                <span style={{ fontSize: "0.9rem" }}>{walletStatus? "Connected": "Not Connected"}</span>
+                <span style={{ fontSize: "0.9rem" }}>{isWalletConnected? "Connected": "Not Connected"}</span>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", alignItems: "flex-start" }}>

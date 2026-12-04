@@ -1,10 +1,10 @@
 import { bytesToHex, type Hex } from "viem";
-import type { RecordLog } from "./VerifierTypes/Common";
+import type { VrRecordLog } from "./VerifierTypes/Common";
 import * as RetTypeOfEvent from "./VerifierTypes/EventReturnType";
 
 export function convertLogs(
     logs: RetTypeOfEvent.HashRecorded
-): RecordLog[] {
+): VrRecordLog[] {
     return logs.map((log) => ({
         docHash: log.args.docHash,
 		issuer: log.args.issuer,
