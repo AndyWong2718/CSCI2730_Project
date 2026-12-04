@@ -9,6 +9,7 @@ import { connectWalletAndFetchAccountInfo } from "./utils/docUtils";
 import { log } from "./utils/utils.ts";
 import { RecordHashSection } from "./UI/components/RecordHashSection.tsx";
 import { VerifyDocSection } from "./UI/components/VerifyDocSection.tsx";
+import "./UI/styles/layout.css";
 
 
 
@@ -80,22 +81,15 @@ export default function App() {
     
 
     return (
-        <main style={{ padding: "1.5rem", fontFamily: "sans-serif" }}>
+        <main className="app-main">
             <h1>Document Verifier</h1>
             <p>
                 Chain: {ACTIVE_CHAIN.name} ({ACTIVE_CHAIN.id}) | Contract:{" "}
                 {CONTRACT_ADDRESS}
             </p>
             <hr />
-            <div
-                style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))",
-                    gap: "2rem",
-                    alignItems: "start",
-                }}
-            >
-                <div style={{ minWidth: 0 }}>
+            <div className="app-grid">
+                <div className="app-grid-col">
                     <RecordHashSection
                         connectedAccount={connectedAccount}
                         isWalletConnected={isWalletConnected}
@@ -104,7 +98,7 @@ export default function App() {
                     />
                 </div>
 
-                <div style={{ minWidth: 0 }}>
+                <div className="app-grid-col">
                     <VerifyDocSection />
                 </div>
             </div>

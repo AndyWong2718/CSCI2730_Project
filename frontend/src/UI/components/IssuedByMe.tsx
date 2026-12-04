@@ -8,6 +8,7 @@ import { log, pickRecordFields, runAsyncWithErrCaught } from "../../utils/utils"
 import { parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
 import * as msg from "../messages";
+import "../styles/records.css";
 
 interface IssuedByMeProps {
     isWalletConnected: boolean;
@@ -71,8 +72,8 @@ export function IssuedByMe({ isWalletConnected, issuer }: IssuedByMeProps) {
         setRecords(null);
     }, [isWalletConnected, issuer]);
 
-        return (
-        <div style={{ marginTop: "0.75rem" }}>
+    return (
+        <div className="issued-by-me">
             <button
                 disabled={!isWalletConnected}
                 onClick={() => handleFindRecordsByIssuer(issuer, setRecords)}
@@ -86,54 +87,24 @@ export function IssuedByMe({ isWalletConnected, issuer }: IssuedByMeProps) {
             </button>
 
             {records !== null && (
-                <div
-                    style={{
-                        marginTop: "0.75rem",
-                        padding: "0.75rem 1rem",
-                        borderRadius: "6px",
-                        border: "1px solid #ccc",
-                        backgroundColor: "#f9f9f9",
-                        maxWidth: "480px",
-                        boxSizing: "border-box",
-                    }}
-                >
+                <div className="record-card record-card--neutral">
                     <div
-                        style={{
-                            fontWeight: "bold",
-                            marginBottom: records.length > 0 ? "0.5rem" : 0,
-                        }}
+                        className={`record-card__title record-card__title--neutral${
+                            records.length > 0
+                                ? " record-card__title--has-items"
+                                : ""
+                        }`}
                     >
                         {records.length > 0
                             ? `Issued Records (${records.length})`
                             : "No records issued by this account yet."}
                     </div>
 
-                    <div
-                        style={{
-                            maxHeight: "260px",
-                            overflowY: "auto",
-                            paddingRight: "0.25rem",
-                        }}
-                    >
+                    <div className="record-card__list">
                         {records.map((record, index) => (
-                            <div
-                                key={index}
-                                style={{
-                                    paddingTop: index > 0 ? "0.5rem" : 0,
-                                    marginTop: index > 0 ? "0.5rem" : 0,
-                                    borderTop:
-                                        index > 0 ? "1px solid #ddd" : "none",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: "0.25rem",
-                                    fontSize: "0.9rem",
-                                }}
-                            >
+                            <div key={index} className="record-card__item">
                                 {Object.entries(record).map(([key, value]) => (
-                                    <div
-                                        key={key}
-                                        style={{ wordBreak: "break-all" }}
-                                    >
+                                    <div key={key} className="record-card__field">
                                         <strong>{formatLabel(key)}: </strong>
                                         <span>{formatValue(key, value)}</span>
                                     </div>

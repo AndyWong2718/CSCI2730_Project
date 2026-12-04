@@ -1,0 +1,15 @@
+.app-main {
+    padding: 1.5rem;
+    font-family: sans-serif;
+}
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 2rem;
+    align-items: start;
+}
+
+.app-grid-col {
+    min-width: 0;
+}

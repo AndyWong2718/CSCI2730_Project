@@ -5,7 +5,8 @@ import { parseDocHash, parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
 import { VerifyResultCard, type VerifyOutput, } from "./VerifyResultCard";
 import { handleFileChange, updateForm } from "../helpers";
-import * as msg from "../messages"
+import * as msg from "../messages";
+import "../styles/sections.css";
 
 
 function handleVerifyDoc(
@@ -76,20 +77,12 @@ export function VerifyDocSection() {
     }
 
     return (
-        <section style={{ marginBottom: "1rem" }}>
+        <section className="doc-section">
             <h2>Verify Document</h2>
             <input type="file" onChange={(e) => handleFileChange(setForm, e)} />
 
-            <div
-                style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.4rem",
-                    margin: "0.5rem 0",
-                    maxWidth: "480px",
-                }}
-            >
-                <label style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+            <div className="form-fields">
+                <label className="checkbox-label">
                     <input
                         type="checkbox"
                         checked={withIssuer}
@@ -101,10 +94,10 @@ export function VerifyDocSection() {
                 <label>
                     <strong>Document Hash Result: </strong>
                     <input
+                        className="mono-input mono-input--full"
                         placeholder="0x... (66 chars)"
                         value={form.docHash}
                         onChange={(e) => updateForm(setForm, { docHash: e.target.value })}
-                        style={{ width: "100%", fontFamily: "monospace" }}
                     />
                 </label>
 
@@ -112,10 +105,10 @@ export function VerifyDocSection() {
                     <label>
                         <strong>Issuer Address: </strong>
                         <input
+                            className="mono-input mono-input--full"
                             placeholder="Issuer address (0x...)"
                             value={form.issuer}
                             onChange={(e) => updateForm(setForm, { issuer: e.target.value })}
-                            style={{ width: "100%", fontFamily: "monospace" }}
                         />
                     </label>
                 )}

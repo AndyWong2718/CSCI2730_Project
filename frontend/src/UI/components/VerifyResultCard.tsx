@@ -1,5 +1,6 @@
 import type { Address } from "viem";
 import type { VrRecord } from "../../eth/VerifierTypes/Common";
+import "../styles/records.css";
 
 export type VerifyOutputWithIssuer = {
     isWithIssuer: true;
@@ -46,31 +47,22 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
         return null;
     }
 
-    const accentColor = output.verified ? "#2e7d32" : "#c62828";
-    const bgColor = output.verified ? "#f1f8e9" : "#ffebee";
-
     const records = output.isWithIssuer
         ? (output.record ? [output.record] : [])
         : (output.records);
 
-        return (
+    return (
         <div
-            style={{
-                marginTop: "1rem",
-                padding: "0.75rem 1rem",
-                borderRadius: "6px",
-                border: `1px solid ${accentColor}`,
-                backgroundColor: bgColor,
-                boxSizing: "border-box",
-            }}
+            className={`record-card ${
+                output.verified
+                    ? "record-card--verified"
+                    : "record-card--unverified"
+            }`}
         >
             <div
-                style={{
-                    fontWeight: "bold",
-                    fontSize: "1rem",
-                    color: accentColor,
-                    marginBottom: records.length > 0 ? "0.5rem" : 0,
-                }}
+                className={`record-card__title${
+                    records.length > 0 ? " record-card__title--has-items" : ""
+                }`}
             >
                 {output.verified
                     ? output.isWithIssuer
@@ -80,32 +72,11 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
             </div>
 
             {records.length > 0 && (
-                <div
-                    style={{
-                        maxHeight: "260px",
-                        overflowY: "auto",
-                        paddingRight: "0.25rem",
-                    }}
-                >
+                <div className="record-card__list">
                     {records.map((record, index) => (
-                        <div
-                            key={index}
-                            style={{
-                                paddingTop: index > 0 ? "0.5rem" : 0,
-                                marginTop: index > 0 ? "0.5rem" : 0,
-                                borderTop:
-                                    index > 0 ? "1px solid #ccc" : "none",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "0.25rem",
-                                fontSize: "0.9rem",
-                            }}
-                        >
+                        <div key={index} className="record-card__item">
                             {Object.entries(record).map(([key, value]) => (
-                                <div
-                                    key={key}
-                                    style={{ wordBreak: "break-all" }}
-                                >
+                                <div key={key} className="record-card__field">
                                     <strong>{formatLabel(key)}: </strong>
                                     <span>{formatValue(key, value)}</span>
                                 </div>
