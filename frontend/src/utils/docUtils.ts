@@ -9,31 +9,27 @@ import { hashFileSha256 } from "../eth/helpers";
 const DOC_HASH_REGEX = /^0x[0-9a-fA-F]{64}$/;
 
 /**
- * @description checks if the `input` suits the format of DocHash, if yes, return it in DocHash
+ * @description checks if the `input` suits the format of DocHash, if yes, return it in DocHash, if no, return null
  * @param input string
- * @returns DocHash
+ * @returns DocHash | null
  */
-export function parseDocHash(input: string): DocHash {
+export function parseDocHash(input: string): DocHash | null {
     const value = input.trim();
     if (!DOC_HASH_REGEX.test(value)) {
-        throw new Error(
-            "Document hash must be a 0x-prefixed 32-byte hex string (66 chars).",
-        );
+        return null;
     }
     return value as DocHash;
 }
 
 /**
- * @description checks if the `input` suits the format of an Address, if yes, return it in DocHash
+ * @description checks if the `input` suits the format of an Address, if yes, return it in DocHash, if no, return null
  * @param input string
- * @returns Address
+ * @returns Address | null
  */
-export function parseIssuerAddress(input: string): Address {
+export function parseIssuerAddress(input: string): Address | null {
     const trimmed = input.trim();
-    if (!isAddress(trimmed)) {
-        throw new Error("Issuer must be a valid 0x Ethereum address.");
-    }
-    return trimmed;
+    if (!isAddress(trimmed)) { return null; }
+    return trimmed as Address;
 }
 
 

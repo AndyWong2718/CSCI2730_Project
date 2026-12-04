@@ -1,9 +1,11 @@
 import { useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
-import type { DocFormState } from "./types";
-import { log, runAsyncWithErrCaught } from "../utils/utils";
-import { parseDocHash, parseIssuerAddress } from "../utils/docUtils";
-import * as verifier from "../eth/verifier";
+import type { DocFormState } from "../types";
+import { log, runAsyncWithErrCaught } from "../../utils/utils";
+import { parseDocHash, parseIssuerAddress } from "../../utils/docUtils";
+import * as verifier from "../../eth/verifier";
 import { VerifyResultCard, type VerifyOutput, } from "./VerifyResultCard";
+import * as msg from "../messages"
+import { updateForm } from "../helpers";
 
 interface VerifyDocSectionProps {
     form: DocFormState;
@@ -11,15 +13,24 @@ interface VerifyDocSectionProps {
     onFileChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
+
 function handleVerifyDoc(
     form: VerifyDocSectionProps["form"], 
     setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>
 ): void {
     setVerifyOutput(null);
     void runAsyncWithErrCaught("verifyDoc", async () => {
-        const hash = parseDocHash(form.docHash);
+        const docHash = parseDocHash(form.docHash);
         const validIssuer = parseIssuerAddress(form.issuer);
-        const result = await verifier.verifyDoc(hash, validIssuer);
+        if (docHash === null) { 
+            alert(msg.INVALID_DOC_HASH_MSG);
+            return;
+        }
+        if (validIssuer === null) {
+            alert(msg.INVALID_ISSUER_MSG);
+            return;
+        }
+        const result = await verifier.verifyDoc(docHash, validIssuer);
         log("verifyDoc Result", result);
         setVerifyOutput({
             isWithIssuer: true, 
@@ -36,6 +47,10 @@ function handleFindRecordsByHash(
     setVerifyOutput(null);
     void runAsyncWithErrCaught("findRecordsByHash", async () => {
         const docHash = parseDocHash(form.docHash);
+        if (docHash === null) { 
+            alert(msg.INVALID_DOC_HASH_MSG);
+            return;
+        }
         const records = await verifier.findRecordsByHash(docHash);
         log(`findRecordsByHash (${records.length} found)`, records);
         const found: boolean = records.length > 0;
@@ -70,8 +85,6 @@ export function VerifyDocSection({
             handleFindRecordsByHash(form, setVerifyOutput);
         }
     }
-    console.log("test0" + JSON.stringify(verifyOutput, 
-        (key, value) => typeof value === "bigint" ? value.toString() : value));
 
     return (
         <section style={{ marginBottom: "1rem" }}>

@@ -9,15 +9,16 @@ import {
     waitForBlockOfTxBeMined,
 } from "./eth/verifier";
 import { ACTIVE_CHAIN } from "./eth/config";
-import { INITIAL_FORM, type DocFormState } from "./components/types";
+import { INITIAL_FORM, type DocFormState } from "./UI/types.ts";
 import {
     connectAndFetchWalletInfo,
     parseDocHash,
 } from "./utils/docUtils";
 import { log, runAsyncWithErrCaught } from "./utils/utils.ts";
-import { RecordHashSection } from "./components/RecordHashSection";
-import { VerifyDocSection } from "./components/VerifyDocSection";
-import { updateForm, handleFileChange } from "./components/helpers.ts";
+import { RecordHashSection } from "./UI/components/RecordHashSection.tsx";
+import { VerifyDocSection } from "./UI/components/VerifyDocSection.tsx";
+import { updateForm, handleFileChange } from "./UI/helpers.ts";
+import { INVALID_DOC_HASH_MSG } from "./UI/messages.ts";
 
 
 
@@ -87,6 +88,10 @@ export default function App() {
     function handleRecordHash(): void {
         void runAsyncWithErrCaught("recordHash", async () => {
             const docHash = parseDocHash(formRecord.docHash);
+            if (docHash === null) { 
+                alert(INVALID_DOC_HASH_MSG); 
+                return;
+            }
             await connectWalletAndShowOnUI();
             log("Simulating & Requesting MetaMask Signature...", {
                 docHash,

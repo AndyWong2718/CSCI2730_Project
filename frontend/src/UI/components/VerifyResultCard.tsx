@@ -1,5 +1,5 @@
 import type { Address } from "viem";
-import type { VrRecord } from "../eth/VerifierTypes/Common";
+import type { VrRecord } from "../../eth/VerifierTypes/Common";
 
 export type VerifyOutputWithIssuer = {
     isWithIssuer: true;
