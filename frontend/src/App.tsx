@@ -4,21 +4,11 @@ import {
     useEffect,
 } from "react";
 import { CONTRACT_ADDRESS } from "./eth/clients";
-import {
-    recordHash,
-    waitForBlockOfTxBeMined,
-} from "./eth/verifier";
 import { ACTIVE_CHAIN } from "./eth/config";
-import { INITIAL_FORM, type DocFormState } from "./UI/types.ts";
-import {
-    connectWalletAndFetchAccountInfo,
-    parseDocHash,
-} from "./utils/docUtils";
-import { log, runAsyncWithErrCaught } from "./utils/utils.ts";
+import { connectWalletAndFetchAccountInfo } from "./utils/docUtils";
+import { log } from "./utils/utils.ts";
 import { RecordHashSection } from "./UI/components/RecordHashSection.tsx";
 import { VerifyDocSection } from "./UI/components/VerifyDocSection.tsx";
-import { updateForm, handleFileChange } from "./UI/helpers.ts";
-import { INVALID_DOC_HASH_MSG } from "./UI/messages.ts";
 
 
 
@@ -29,12 +19,8 @@ export default function App() {
     );
 
     const [isWalletConnected, setIsWalletConnected] = useState(false);
-    const [formRecord, setFormRecord] = useState<DocFormState>(INITIAL_FORM);
-    const [formVerify, setFormVerify] = useState<DocFormState>(INITIAL_FORM);
-    // const [verifyOutput, setVerifyOutput] = useState<VerifyOutput | null>(null);
 
     useEffect(() => {
-        updateForm(setFormRecord, { issuer: connectedAccount || "" });
         if (connectedAccount === null) {
             return;
         }
@@ -93,34 +79,6 @@ export default function App() {
 
     
 
-    function handleRecordHash(): void {
-        void runAsyncWithErrCaught("recordHash", async () => {
-            const docHash = parseDocHash(formRecord.docHash);
-            if (docHash === null) { 
-                alert(INVALID_DOC_HASH_MSG); 
-                return;
-            }
-            await connectWalletAccountAndShowOnUI();
-            log("Simulating & Requesting MetaMask Signature...", {
-                docHash,
-                fileType: formRecord.fileType,
-                description: formRecord.description,
-            });
-            const { txHash, issuer } = await recordHash(
-                docHash,
-                formRecord.fileType,
-                formRecord.description,
-            );
-            log("Transaction Broadcast (Pending)", { txHash, issuer });
-            const receipt = await waitForBlockOfTxBeMined(txHash);
-            log("Transaction Mined", { txHash, ...receipt });
-        });
-    }
-
-    
-
-    
-
     return (
         <main style={{ padding: "1.5rem", fontFamily: "sans-serif" }}>
             <h1>Document Verifier</h1>
@@ -139,31 +97,15 @@ export default function App() {
             >
                 <div style={{ minWidth: 0 }}>
                     <RecordHashSection
-                        form={formRecord}
+                        connectedAccount={connectedAccount}
                         isWalletConnected={isWalletConnected}
-                        onConnectWallet={() =>
-                            void runAsyncWithErrCaught(
-                                "connectIssuerWallet",
-                                connectWalletAccountAndShowOnUI,
-                            )
-                        }
+                        onConnectWallet={connectWalletAccountAndShowOnUI}
                         onDisconnectWallet={handleDisconnectWallet}
-                        onUpdateForm={(patch) =>
-                            updateForm(setFormRecord, patch)
-                        }
-                        onFileChange={(e) => handleFileChange(setFormRecord, e)}
-                        onRecordHash={handleRecordHash}
                     />
                 </div>
 
                 <div style={{ minWidth: 0 }}>
-                    <VerifyDocSection
-                        form={formVerify}
-                        onUpdateForm={(patch) =>
-                            updateForm(setFormVerify, patch)
-                        }
-                        onFileChange={(e) => handleFileChange(setFormVerify, e)}
-                    />
+                    <VerifyDocSection />
                 </div>
             </div>
         </main>

@@ -1,20 +1,15 @@
-import { useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
-import type { DocFormState } from "../types";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { INITIAL_FORM, type DocFormState } from "../types";
 import { log, pickRecordFields, runAsyncWithErrCaught } from "../../utils/utils";
 import { parseDocHash, parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
 import { VerifyResultCard, type VerifyOutput, } from "./VerifyResultCard";
+import { handleFileChange, updateForm } from "../helpers";
 import * as msg from "../messages"
-
-interface VerifyDocSectionProps {
-    form: DocFormState;
-    onUpdateForm: (patch: Partial<DocFormState>) => void;
-    onFileChange: (e: ChangeEvent<HTMLInputElement>) => void;
-}
 
 
 function handleVerifyDoc(
-    form: VerifyDocSectionProps["form"], 
+    form: DocFormState, 
     setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>
 ): void {
     setVerifyOutput(null);
@@ -40,7 +35,7 @@ function handleVerifyDoc(
 }
 
 function handleFindRecordsByHash(
-    form: VerifyDocSectionProps["form"], 
+    form: DocFormState, 
     setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>
 ): void {
     setVerifyOutput(null);
@@ -67,11 +62,8 @@ function handleFindRecordsByHash(
 
 }
 
-export function VerifyDocSection({
-    form,
-    onUpdateForm,
-    onFileChange,
-}: VerifyDocSectionProps) {
+export function VerifyDocSection() {
+    const [form, setForm] = useState<DocFormState>(INITIAL_FORM);
     const [withIssuer, setWithIssuer] = useState(true);
     const [verifyOutput, setVerifyOutput] = useState<VerifyOutput | null>(null);
 
@@ -86,7 +78,7 @@ export function VerifyDocSection({
     return (
         <section style={{ marginBottom: "1rem" }}>
             <h2>Verify Document</h2>
-            <input type="file" onChange={onFileChange} />
+            <input type="file" onChange={(e) => handleFileChange(setForm, e)} />
 
             <div
                 style={{
@@ -111,7 +103,7 @@ export function VerifyDocSection({
                     <input
                         placeholder="0x... (66 chars)"
                         value={form.docHash}
-                        onChange={(e) => onUpdateForm({ docHash: e.target.value })}
+                        onChange={(e) => updateForm(setForm, { docHash: e.target.value })}
                         style={{ width: "100%", fontFamily: "monospace" }}
                     />
                 </label>
@@ -122,7 +114,7 @@ export function VerifyDocSection({
                         <input
                             placeholder="Issuer address (0x...)"
                             value={form.issuer}
-                            onChange={(e) => onUpdateForm({ issuer: e.target.value })}
+                            onChange={(e) => updateForm(setForm, { issuer: e.target.value })}
                             style={{ width: "100%", fontFamily: "monospace" }}
                         />
                     </label>

@@ -1,32 +1,60 @@
-import { useState, type ChangeEvent } from "react";
-import type { DocFormState } from "../types";
+import { useEffect, useState } from "react";
+import { INITIAL_FORM, type DocFormState } from "../types";
 import { IssuedByMe } from "./IssuedByMe";
+import { recordHash, waitForBlockOfTxBeMined } from "../../eth/verifier";
+import { parseDocHash } from "../../utils/docUtils";
+import { log, runAsyncWithErrCaught } from "../../utils/utils";
+import { handleFileChange, updateForm } from "../helpers";
+import { INVALID_DOC_HASH_MSG } from "../messages";
 
 
 interface RecordHashSectionProps {
-    form: DocFormState;
+    connectedAccount: string | null;
     isWalletConnected: boolean;
-    onConnectWallet: () => void;
+    onConnectWallet: () => Promise<void>;
     onDisconnectWallet: () => void;
-    onUpdateForm: (patch: Partial<DocFormState>) => void;
-    onFileChange: (e: ChangeEvent<HTMLInputElement>) => void;
-    onRecordHash: () => void;
 }
 
 export function RecordHashSection({
-    form,
+    connectedAccount,
     isWalletConnected,
     onConnectWallet,
     onDisconnectWallet,
-    onUpdateForm,
-    onFileChange,
-    onRecordHash,
 }: RecordHashSectionProps) {
+    const [form, setForm] = useState<DocFormState>(INITIAL_FORM);
     const [showConfirm, setShowConfirm] = useState(false);
+
+    useEffect(() => {
+        updateForm(setForm, { issuer: connectedAccount ?? "" });
+    }, [connectedAccount]);
+
+    function handleRecordHash(): void {
+        void runAsyncWithErrCaught("recordHash", async () => {
+            const docHash = parseDocHash(form.docHash);
+            if (docHash === null) {
+                alert(INVALID_DOC_HASH_MSG);
+                return;
+            }
+            await onConnectWallet();
+            log("Simulating & Requesting MetaMask Signature...", {
+                docHash,
+                fileType: form.fileType,
+                description: form.description,
+            });
+            const { txHash, issuer } = await recordHash(
+                docHash,
+                form.fileType,
+                form.description,
+            );
+            log("Transaction Broadcast (Pending)", { txHash, issuer });
+            const receipt = await waitForBlockOfTxBeMined(txHash);
+            log("Transaction Mined", { txHash, ...receipt });
+        });
+    }
 
     function handleConfirmRecord(): void {
         setShowConfirm(false);
-        onRecordHash();
+        handleRecordHash();
     }
 
     return (
@@ -44,7 +72,13 @@ export function RecordHashSection({
             >
                 <button
                     onClick={
-                        isWalletConnected ? onDisconnectWallet : onConnectWallet
+                        isWalletConnected
+                            ? onDisconnectWallet
+                            : () =>
+                                  void runAsyncWithErrCaught(
+                                      "connectIssuerWallet",
+                                      onConnectWallet,
+                                  )
                     }
                 >
                     {isWalletConnected ? "Disconnect Wallet" : "Connect Wallet"}
@@ -62,7 +96,7 @@ export function RecordHashSection({
                     alignItems: "flex-start",
                 }}
             >
-                <input type="file" onChange={onFileChange} />
+                <input type="file" onChange={(e) => handleFileChange(setForm, e)} />
             </div>
 
             <div
@@ -99,14 +133,16 @@ export function RecordHashSection({
                 <input
                     placeholder="File type"
                     value={form.fileType}
-                    onChange={(e) => onUpdateForm({ fileType: e.target.value })}
+                    onChange={(e) =>
+                        updateForm(setForm, { fileType: e.target.value })
+                    }
                     style={{ fontFamily: "monospace" }}
                 />
                 <input
                     placeholder="Description"
                     value={form.description}
                     onChange={(e) =>
-                        onUpdateForm({ description: e.target.value })
+                        updateForm(setForm, { description: e.target.value })
                     }
                     style={{ fontFamily: "monospace" }}
                 />
