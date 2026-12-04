@@ -42,14 +42,9 @@ export function createWalletClientWithCheck() {
 	});
 }
 
-// Prompts MetaMask for account authorization (requestAddresses) 
-// and verifies the active chain ID. 
-// If MetaMask is on another network, 
-// it calls switchChain with automatically falls back to addChain when error UnrecognizedChainId
-export async function connectIssuerWallet(): Promise<{
-	walletClient: ReturnType<typeof createWalletClientWithCheck>;
-	account: Address;
-}> {
+export async function connectIssuerWallet(): Promise<
+	ReturnType<typeof createWalletClientWithCheck>
+> {
 	const walletClient = createWalletClientWithCheck();
 	
 	// switch to the chain where we deployed Verifier
@@ -68,11 +63,24 @@ export async function connectIssuerWallet(): Promise<{
 			}
 		}
 	}
+	return walletClient;
+}
+// Prompts MetaMask for account authorization (requestAddresses) 
+// and verifies the active chain ID. 
+// If MetaMask is on another network, 
+// it calls switchChain with automatically falls back to addChain when error UnrecognizedChainId
+export async function connectIssuerWalletAndAccount(): Promise<{
+	walletClient: ReturnType<typeof createWalletClientWithCheck>;
+	account: Address;
+}> {
+	const walletClient = await connectIssuerWallet();
+
 	// get first account on wallet
-	const addresses = await walletClient.getAddresses();
+	let addresses = await walletClient.getAddresses();
 	if (addresses.length === 0) {
 		await walletClient.requestPermissions({ eth_accounts: {} });
 	}
+	addresses = await walletClient.getAddresses();
 	if (addresses.length === 0) { // still no account available after authorization
 		throw new Error("No account authorized in wallet.");
 	}

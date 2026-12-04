@@ -11,7 +11,7 @@ import {
 import { ACTIVE_CHAIN } from "./eth/config";
 import { INITIAL_FORM, type DocFormState } from "./UI/types.ts";
 import {
-    connectAndFetchWalletInfo,
+    connectWalletAndFetchAccountInfo,
     parseDocHash,
 } from "./utils/docUtils";
 import { log, runAsyncWithErrCaught } from "./utils/utils.ts";
@@ -33,9 +33,17 @@ export default function App() {
     const [formVerify, setFormVerify] = useState<DocFormState>(INITIAL_FORM);
     // const [verifyOutput, setVerifyOutput] = useState<VerifyOutput | null>(null);
 
-    async function connectWalletAndShowOnUI(): Promise<void> {
+    useEffect(() => {
+        updateForm(setFormRecord, { issuer: connectedAccount || "" });
+        if (connectedAccount === null) {
+            return;
+        }
+        return startListenForAccountChange();
+    }, [connectedAccount]);
+    
+    async function connectWalletAccountAndShowOnUI(): Promise<void> {
         log("Requesting MetaMask Authorization & Chain Check...");
-        const info = await connectAndFetchWalletInfo();
+        const info = await connectWalletAndFetchAccountInfo();
         setConnectedAccount(info.account);
         setIsWalletConnected(true);
         log("MetaMask Authorized", info);
@@ -47,12 +55,7 @@ export default function App() {
         log("Wallet Disconnected");
     }
 
-    useEffect(() => {
-        updateForm(setFormRecord, { issuer: connectedAccount || "" });
-        if (connectedAccount !== null) {
-            startListenForAccountChange();
-        }
-    }, [connectedAccount]);
+    
 
     function startListenForAccountChange() {
         // call when connectedAccount !== null
@@ -79,8 +82,11 @@ export default function App() {
             }
         };
 
-        ethereum.removeListener("accountsChanged", handleAccountsChanged);
         ethereum.on("accountsChanged", handleAccountsChanged);
+
+        return () => {
+            ethereum.removeListener("accountsChanged", handleAccountsChanged);
+        }
     }
 
     
@@ -92,7 +98,7 @@ export default function App() {
                 alert(INVALID_DOC_HASH_MSG); 
                 return;
             }
-            await connectWalletAndShowOnUI();
+            await connectWalletAccountAndShowOnUI();
             log("Simulating & Requesting MetaMask Signature...", {
                 docHash,
                 fileType: formRecord.fileType,
@@ -136,7 +142,7 @@ export default function App() {
                         onConnectWallet={() =>
                             void runAsyncWithErrCaught(
                                 "connectIssuerWallet",
-                                connectWalletAndShowOnUI,
+                                connectWalletAccountAndShowOnUI,
                             )
                         }
                         onDisconnectWallet={handleDisconnectWallet}

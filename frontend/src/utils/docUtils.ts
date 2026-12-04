@@ -1,6 +1,6 @@
 import { formatEther, isAddress, type Address } from "viem";
 import {
-    connectIssuerWallet,
+    connectIssuerWalletAndAccount,
     publicClient,
 } from "../eth/clients";
 import type { DocHash } from "../eth/VerifierTypes/Common";
@@ -43,15 +43,11 @@ export async function hashLocalFile(
     return { fileName: file.name, bytes: file.size, ext, docHash };
 }
 
-export async function connectAndFetchWalletInfo() {
-    const { walletClient, account } = await connectIssuerWallet();
-    const [chainId, balanceWei] = await Promise.all([
-        walletClient.getChainId(),
-        publicClient.getBalance({ address: account }),
-    ]);
+export async function connectWalletAndFetchAccountInfo() {
+    const { account } = await connectIssuerWalletAndAccount();
+    const balanceWei = await publicClient.getBalance({ address: account });
     return {
         account,
-        chainId,
         balanceEth: formatEther(balanceWei),
     };
 }

@@ -5,7 +5,7 @@ import {
 import {
 	CONTRACT_ADDRESS,
 	DEPLOY_BLOCK,
-	connectIssuerWallet,
+	connectIssuerWalletAndAccount,
 	publicClient,
 } from "./clients";
 import { verifierAbi } from './abi/Verifier';
@@ -80,7 +80,7 @@ export async function recordHash(
 	description: string,
 ): Promise<{ txHash: TxHash; issuer: Address }> {
 	// connects to wallet
-	const { walletClient, account } = await connectIssuerWallet();
+	const { walletClient, account } = await connectIssuerWalletAndAccount();
 	
 	try {
 		// Dry-run
