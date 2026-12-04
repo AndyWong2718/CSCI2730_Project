@@ -30,3 +30,4 @@ export function handleFileChange<S>(
         log("Hashed File Locally", { filename, bytes, docHash });
     });
 }
+

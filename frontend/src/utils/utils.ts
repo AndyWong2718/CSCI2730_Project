@@ -1,4 +1,19 @@
 
+export function pickRecordFields<T extends object, K extends keyof T>(
+    records: T[],
+    fieldsToInclude: K[],
+    reverse: boolean = false,
+): Pick<T, K>[] {
+    const ret = records.map((r) => {
+        const picked = {} as Pick<T, K>;
+        for (const field of fieldsToInclude) {
+            picked[field] = r[field];
+        }
+        return picked;
+    });
+    return reverse ? ret.reverse() : ret;
+}
+
 export function formatIntoJson(data: unknown): string {
     return JSON.stringify(
         data,

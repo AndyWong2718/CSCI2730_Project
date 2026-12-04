@@ -4,7 +4,7 @@ import {
     type Dispatch,
     type SetStateAction,
 } from "react";
-import { log, runAsyncWithErrCaught } from "../../utils/utils";
+import { log, pickRecordFields, runAsyncWithErrCaught } from "../../utils/utils";
 import { parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
 import * as msg from "../messages";
@@ -51,13 +51,13 @@ function handleFindRecordsByIssuer(
         // Replace with your exact function name in eth/verifier.ts if different
         const records = await verifier.findRecordsByIssuer(validIssuer);
         log(`findRecordsByIssuer (${records.length} found)`, records);
-        setRecords(records.map((record) => {
-            return {
-                docHash: record.docHash,
-                timestamp: record.timestamp,
-                fileType: record.fileType,
-                description: record.description
-        }}).reverse() as unknown as Record<string, unknown>[]);
+        setRecords(
+            pickRecordFields(
+                records, 
+                ["docHash", "timestamp", "fileType", "description"],
+                true
+            )
+        );
     });
 }
 

@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
 import type { DocFormState } from "../types";
-import { log, runAsyncWithErrCaught } from "../../utils/utils";
+import { log, pickRecordFields, runAsyncWithErrCaught } from "../../utils/utils";
 import { parseDocHash, parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
 import { VerifyResultCard, type VerifyOutput, } from "./VerifyResultCard";
@@ -56,13 +56,11 @@ function handleFindRecordsByHash(
         setVerifyOutput({
             isWithIssuer: false,
             verified: found,
-            records: records.map(
-                (record) => { return {
-                    issuer: record.issuer, 
-                    timestamp: record.timestamp,
-                    fileType: record.fileType,
-                    description: record.description,
-                }; }) 
+            records: pickRecordFields(
+                records,
+                ["issuer", "timestamp", "fileType", "description"],
+                true
+            )
         });
     });
     

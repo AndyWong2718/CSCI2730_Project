@@ -9,7 +9,7 @@ import {
 	publicClient,
 } from "./clients";
 import { verifierAbi } from './abi/Verifier';
-import type { DocHash, VrRecord, TxHash } from "./VerifierTypes/Common";
+import type { DocHash, VrRecord, TxHash, VrRecordLog } from "./VerifierTypes/Common";
 import { mapVerifierError } from "./error";
 import { convertLogs } from "./helpers";
 
@@ -47,7 +47,7 @@ export async function findRecordsByHash(docHash: DocHash) {
 	return convertLogs(logs);
 }
 
-export async function findRecordsByIssuer(issuer: Address) {
+export async function findRecordsByIssuer(issuer: Address): Promise<VrRecordLog[]> {
 	const logs = await publicClient.getContractEvents({
 		address: CONTRACT_ADDRESS,
 		abi: verifierAbi,
