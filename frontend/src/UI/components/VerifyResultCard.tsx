@@ -53,7 +53,7 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
         ? (output.record ? [output.record] : [])
         : (output.records);
 
-    return (
+        return (
         <div
             style={{
                 marginTop: "1rem",
@@ -73,31 +73,48 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
                 }}
             >
                 {output.verified
-                    ? (output.isWithIssuer ? "Document Is Verified" : "Document Is Issued by:")
+                    ? output.isWithIssuer
+                        ? "Document Is Verified"
+                        : "Document Is Issued by:"
                     : "Document Is Not Verified"}
             </div>
 
-            {records.map((record, index) => (
+            {records.length > 0 && (
                 <div
-                    key={index}
                     style={{
-                        paddingTop: index > 0 ? "0.5rem" : 0,
-                        marginTop: index > 0 ? "0.5rem" : 0,
-                        borderTop: index > 0 ? "1px solid #ccc" : "none",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "0.25rem",
-                        fontSize: "0.9rem",
+                        maxHeight: "260px",
+                        overflowY: "auto",
+                        paddingRight: "0.25rem",
                     }}
                 >
-                    {Object.entries(record).map(([key, value]) => (
-                        <div key={key} style={{ wordBreak: "break-all" }}>
-                            <strong>{formatLabel(key)}: </strong>
-                            <span>{formatValue(key, value)}</span>
+                    {records.map((record, index) => (
+                        <div
+                            key={index}
+                            style={{
+                                paddingTop: index > 0 ? "0.5rem" : 0,
+                                marginTop: index > 0 ? "0.5rem" : 0,
+                                borderTop:
+                                    index > 0 ? "1px solid #ccc" : "none",
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "0.25rem",
+                                fontSize: "0.9rem",
+                            }}
+                        >
+                            {Object.entries(record).map(([key, value]) => (
+                                <div
+                                    key={key}
+                                    style={{ wordBreak: "break-all" }}
+                                >
+                                    <strong>{formatLabel(key)}: </strong>
+                                    <span>{formatValue(key, value)}</span>
+                                </div>
+                            ))}
                         </div>
                     ))}
                 </div>
-            ))}
+            )}
         </div>
     );
+
 }

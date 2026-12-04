@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import type { DocFormState } from "../types";
+import { IssuedByMe } from "./IssuedByMe";
 
 
 interface RecordHashSectionProps {
@@ -112,6 +113,11 @@ export function RecordHashSection({
             </div>
 
             <button onClick={() => setShowConfirm(true)}> Record Hash</button>
+
+            <IssuedByMe
+                isWalletConnected={isWalletConnected}
+                issuer={form.issuer}
+            />
 
             {showConfirm && (
                 <div

@@ -57,6 +57,8 @@ export default function App() {
 
     
 
+    
+
     function startListenForAccountChange() {
         // call when connectedAccount !== null
 
