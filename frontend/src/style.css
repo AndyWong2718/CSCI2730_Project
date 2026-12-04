@@ -157,13 +157,19 @@ button:disabled {
   cursor: not-allowed;
 }
 
-input:not([type='file']):not([type='checkbox']) {
+:where(input:not([type='file']):not([type='checkbox'])) {
   font-size: 0.85rem;
   padding: 0.35rem 0.5rem;
   border-radius: 5px;
   border: 1px solid var(--input-border);
   background: var(--input-bg);
   color: var(--input-text);
+}
+
+:where(input:not([type='file']):not([type='checkbox'])):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
 }
 
 code {

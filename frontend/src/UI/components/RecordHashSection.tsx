@@ -88,16 +88,24 @@ export function RecordHashSection({
 
             <div className="hash-meta">
                 <div>
-                    <strong>Document Hash Result: </strong>
-                    <span className={form.docHash ? undefined : "hash-meta-empty"}>
+                    <div className="field-label">Document Hash Result:</div>
+                    <div
+                        className={`hash-meta__value${
+                            form.docHash ? "" : " hash-meta-empty"
+                        }`}
+                    >
                         {form.docHash || "0x... (66 chars)"}
-                    </span>
+                    </div>
                 </div>
                 <div>
-                    <strong>Issuer Address: </strong>
-                    <span className={form.issuer ? undefined : "hash-meta-empty"}>
+                    <div className="field-label">Issuer Address:</div>
+                    <div
+                        className={`hash-meta__value${
+                            form.issuer ? "" : " hash-meta-empty"
+                        }`}
+                    >
                         {form.issuer || "0x..."}
-                    </span>
+                    </div>
                 </div>
             </div>
 

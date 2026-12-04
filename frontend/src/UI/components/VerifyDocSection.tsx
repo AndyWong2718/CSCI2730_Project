@@ -92,7 +92,7 @@ export function VerifyDocSection() {
                 </label>
 
                 <label>
-                    <strong>Document Hash Result: </strong>
+                    <span className="field-label">Document Hash:</span>
                     <input
                         className="mono-input mono-input--full"
                         placeholder="0x... (66 chars)"
@@ -103,7 +103,7 @@ export function VerifyDocSection() {
 
                 {withIssuer && (
                     <label>
-                        <strong>Issuer Address: </strong>
+                        <span className="field-label">Issuer Address:</span>
                         <input
                             className="mono-input mono-input--full"
                             placeholder="Issuer address (0x...)"
