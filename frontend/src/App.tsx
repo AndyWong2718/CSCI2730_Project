@@ -2,51 +2,25 @@ import "viem/window";
 import {
     useState,
     useEffect,
-    type ChangeEvent,
-    type Dispatch,
-    type SetStateAction,
 } from "react";
 import { CONTRACT_ADDRESS } from "./eth/clients";
 import {
-    findRecordsByHash,
     recordHash,
-    verifyDoc,
     waitForBlockOfTxBeMined,
 } from "./eth/verifier";
 import { ACTIVE_CHAIN } from "./eth/config";
 import { INITIAL_FORM, type DocFormState } from "./components/types";
 import {
     connectAndFetchWalletInfo,
-    hashLocalFile,
     parseDocHash,
-    parseIssuerAddress,
 } from "./utils/docUtils";
 import { log, runAsyncWithErrCaught } from "./utils/utils.ts";
 import { RecordHashSection } from "./components/RecordHashSection";
 import { VerifyDocSection } from "./components/VerifyDocSection";
+import { updateForm, handleFileChange } from "./components/helpers.ts";
 
-function updateForm<S>(
-    setForm: Dispatch<SetStateAction<S>>,
-    patch: Partial<DocFormState>,
-): void {
-    setForm((prev) => ({ ...prev, ...patch }));
-}
 
-function handleFileChange<S>(
-    setForm: Dispatch<SetStateAction<S>>,
-    e: ChangeEvent<HTMLInputElement>,
-): void {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    void runAsyncWithErrCaught("hashFileSha256", async () => {
-        const { fileName, bytes, ext, docHash } = await hashLocalFile(file);
-        updateForm(setForm, {
-            docHash,
-            fileType: ext || "(no file extension)",
-        });
-        log("Hashed File Locally", { fileName, bytes, docHash });
-    });
-}
+
 
 export default function App() {
     const [connectedAccount, setConnectedAccount] = useState<string | null>(

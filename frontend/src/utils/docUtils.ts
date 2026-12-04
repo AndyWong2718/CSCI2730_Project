@@ -1,6 +1,5 @@
 import { formatEther, isAddress, type Address } from "viem";
 import {
-    CONTRACT_ADDRESS,
     connectIssuerWallet,
     publicClient,
 } from "../eth/clients";
@@ -36,6 +35,7 @@ export function parseIssuerAddress(input: string): Address {
     }
     return trimmed;
 }
+
 
 export async function hashLocalFile(
     file: File,
