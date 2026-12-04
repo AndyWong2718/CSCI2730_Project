@@ -7,31 +7,32 @@
     padding: 0.75rem 1rem;
     border-radius: 6px;
     box-sizing: border-box;
+    color: var(--text-h);
 }
 
 .record-card--neutral {
     margin-top: 0.75rem;
-    border: 1px solid #ccc;
-    background-color: #f9f9f9;
+    border: 1px solid var(--card-neutral-border);
+    background-color: var(--card-neutral-bg);
     max-width: 480px;
 }
 
 .record-card--verified {
-    --card-accent: #2e7d32;
+    --card-accent: var(--card-verified-accent);
     border: 1px solid var(--card-accent);
-    background-color: #f1f8e9;
+    background-color: var(--card-verified-bg);
 }
 
 .record-card--unverified {
-    --card-accent: #c62828;
+    --card-accent: var(--card-unverified-accent);
     border: 1px solid var(--card-accent);
-    background-color: #ffebee;
+    background-color: var(--card-unverified-bg);
 }
 
 .record-card__title {
     font-weight: bold;
     font-size: 1rem;
-    color: var(--card-accent, inherit);
+    color: var(--card-accent, var(--text-h));
 }
 
 .record-card__title--neutral {
@@ -58,11 +59,11 @@
 .record-card__item + .record-card__item {
     padding-top: 0.5rem;
     margin-top: 0.5rem;
-    border-top: 1px solid #ccc;
+    border-top: 1px solid var(--card-divider);
 }
 
 .record-card--neutral .record-card__item + .record-card__item {
-    border-top-color: #ddd;
+    border-top-color: var(--card-neutral-divider);
 }
 
 .record-card__field {

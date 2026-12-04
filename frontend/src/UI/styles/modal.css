@@ -1,7 +1,7 @@
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: var(--modal-backdrop);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -9,13 +9,14 @@
 }
 
 .modal-dialog {
-    background-color: #fff;
-    color: #111;
+    background-color: var(--modal-bg);
+    color: var(--modal-text);
     padding: 1.25rem;
+    border: 1px solid var(--border);
     border-radius: 8px;
     width: 90%;
     max-width: 480px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--modal-shadow);
 }
 
 .modal-title {
@@ -35,7 +36,8 @@
     flex-direction: column;
     gap: 0.35rem;
     padding: 0.75rem;
-    background-color: #f5f5f5;
+    background-color: var(--modal-summary-bg);
+    border: 1px solid var(--border);
     border-radius: 6px;
     margin-bottom: 1rem;
 }

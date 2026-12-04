@@ -9,7 +9,14 @@ import { connectWalletAndFetchAccountInfo } from "./utils/docUtils";
 import { log } from "./utils/utils.ts";
 import { RecordHashSection } from "./UI/components/RecordHashSection.tsx";
 import { VerifyDocSection } from "./UI/components/VerifyDocSection.tsx";
+import { ThemeToggle, type ThemeMode } from "./UI/components/ThemeToggle.tsx";
 import "./UI/styles/layout.css";
+
+const THEME_STORAGE_KEY = "doc-verifier-theme";
+
+function getInitialTheme(): ThemeMode {
+    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+}
 
 
 
@@ -20,6 +27,12 @@ export default function App() {
     );
 
     const [isWalletConnected, setIsWalletConnected] = useState(false);
+    const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+    }, [theme]);
 
     useEffect(() => {
         if (connectedAccount === null) {
@@ -82,11 +95,21 @@ export default function App() {
 
     return (
         <main className="app-main">
-            <h1>Document Verifier</h1>
-            <p>
-                Chain: {ACTIVE_CHAIN.name} ({ACTIVE_CHAIN.id}) | Contract:{" "}
-                {CONTRACT_ADDRESS}
-            </p>
+            <header className="app-header">
+                <div>
+                    <h1>Document Verifier</h1>
+                    <p>
+                        Chain: {ACTIVE_CHAIN.name} ({ACTIVE_CHAIN.id}) | Contract:{" "}
+                        {CONTRACT_ADDRESS}
+                    </p>
+                </div>
+                <ThemeToggle
+                    theme={theme}
+                    onToggle={() =>
+                        setTheme((prev) => (prev === "dark" ? "light" : "dark"))
+                    }
+                />
+            </header>
             <hr />
             <div className="app-grid">
                 <div className="app-grid-col">
