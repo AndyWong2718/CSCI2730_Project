@@ -30,7 +30,7 @@ export default function App() {
     const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
     useEffect(() => {
-        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset["theme"] = theme;
         localStorage.setItem(THEME_STORAGE_KEY, theme);
     }, [theme]);
 
