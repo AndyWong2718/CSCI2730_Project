@@ -3,6 +3,10 @@ import type { DocFormState } from "./types";
 
 interface RecordHashSectionProps {
     form: DocFormState;
+    isWalletConnected: boolean;
+    walletStatus: boolean;
+    onConnectWallet: () => void;
+    onDisconnectWallet: () => void;
     onUpdateForm: (patch: Partial<DocFormState>) => void;
     onFileChange: (e: ChangeEvent<HTMLInputElement>) => void;
     onRecordHash: () => void;
@@ -10,6 +14,10 @@ interface RecordHashSectionProps {
 
 export function RecordHashSection({
     form,
+    isWalletConnected,
+    walletStatus,
+    onConnectWallet,
+    onDisconnectWallet,
     onUpdateForm,
     onFileChange,
     onRecordHash,
@@ -17,6 +25,26 @@ export function RecordHashSection({
     return (
         <section style={{ marginBottom: "1rem" }}>
             <h2>Record Hash</h2>
+
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    marginBottom: "0.5rem",
+                    flexWrap: "wrap",
+                }}
+            >
+                <button
+                    onClick={
+                        isWalletConnected ? onDisconnectWallet : onConnectWallet
+                    }
+                >
+                    {isWalletConnected ? "Disconnect Wallet" : "Connect Wallet"}
+                </button>
+                <span style={{ fontSize: "0.9rem" }}>{walletStatus? "Connected": "Not Connected"}</span>
+            </div>
+
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", alignItems: "flex-start" }}>
                 <input type="file" onChange={onFileChange} />
             </div>
