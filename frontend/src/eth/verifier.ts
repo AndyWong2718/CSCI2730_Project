@@ -1,6 +1,8 @@
 import {
 	type Address,
 	type Hash,
+	type SimulateContractReturnType,
+	type WalletClient,
 } from "viem";
 import {
 	CONTRACT_ADDRESS,
@@ -12,6 +14,7 @@ import { verifierAbi } from './abi/Verifier';
 import type { DocHash, VrRecord, TxHash, VrRecordLog } from "./VerifierTypes/Common";
 import { mapVerifierError } from "./error";
 import { convertLogs } from "./helpers";
+import type { RecordHashRequest } from "./VerifierTypes/Request";
 
 
 // Calls the contract's view function verifyDoc over publicClient (eth_call, zero gas, no wallet needed). 
@@ -59,26 +62,26 @@ export async function findRecordsByIssuer(issuer: Address): Promise<VrRecordLog[
 	return convertLogs(logs);
 }
 
-// Connects MetaMask,
-// Dry-runs recordHash via simulateContract to catch reverts early, 
-// Broadcasts the real transaction with writeContract, 
-// Async: Returns txHash immediately so the UI can show a pending state before mining finishes.
+
+
 /**
  * @description 
  * Connects MetaMask,
  * Dry-runs recordHash via simulateContract to catch reverts early, 
- * Broadcasts the real transaction with writeContract, 
- * - this function do NOT wait for the block being mined
  * @param docHash 
  * @param fileType 
  * @param description 
- * @returns `{ txHash: Hash; issuer: Address }`
+ * @returns `{ walletClient, issuer, request }`
  */
-export async function recordHash(
+export async function recordHash_simulate(
 	docHash: DocHash,
 	fileType: string,
 	description: string,
-): Promise<{ txHash: TxHash; issuer: Address }> {
+): Promise<{
+	walletClient: WalletClient,
+	account: Address,
+	request: RecordHashRequest
+}> {
 	// connects to wallet
 	const { walletClient, account } = await connectIssuerWalletAndAccount();
 	
@@ -91,14 +94,52 @@ export async function recordHash(
 			args: [docHash, fileType, description],
 			account,
 		});
-		
-		// Really run (may still error)
-		const txHash = await walletClient.writeContract(request);
+		return { walletClient, account, request };
 
-		return { txHash, issuer: account };
 	} catch (err) {
 		throw new Error(mapVerifierError(err));
 	}
+}
+
+/**
+ * @description  
+ * Broadcasts the real transaction with writeContract, 
+ * - this function do NOT wait for the block being mined
+ * @param walletClient 
+ * @param issuer 
+ * @param request 
+ * @returns `{ txHash: Hash; issuer: Address }`
+ */
+export async function recordHash_real(
+	walletClient: WalletClient,
+	issuer: Address,
+	request: RecordHashRequest
+) {
+	try {
+		// Really run (may still error)
+		const txHash = await walletClient.writeContract(request);
+
+		return { txHash, issuer };
+	} catch (err) {
+		throw new Error(mapVerifierError(err));
+	}
+}
+
+/**
+ * @description 
+ * runs {@link recordHash_simulate} and {@link recordHash_real}
+ * @param docHash 
+ * @param fileType 
+ * @param description 
+ * @returns `{ txHash: Hash; issuer: Address }`
+ */
+export async function recordHash(
+	docHash: DocHash,
+	fileType: string,
+	description: string,
+): Promise<{ txHash: TxHash; issuer: Address }> {
+	const { walletClient, account, request } = await recordHash_simulate(docHash, fileType, description);
+	return recordHash_real(walletClient, account, request);
 }
 
 /**

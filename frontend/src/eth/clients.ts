@@ -5,6 +5,7 @@ import {
 	http,
 	isAddress,
 	type Address,
+	type WalletClient,
 } from "viem";
 import "viem/window";
 import { isViemBaseError, isUnrecognizedChainError } from "./error";
@@ -32,7 +33,7 @@ export const publicClient = createPublicClient({
 // Created on demand when an issuer connects MetaMask.
 // Wraps window.ethereum (MetaMask) into a viem WalletClient bound to ACTIVE_CHAIN. 
 // It is called lazily only on write actions so verifiers without MetaMask can still use the app.
-export function createWalletClientWithCheck() {
+export function createWalletClientWithCheckWinEth(): WalletClient {
 	if (window.ethereum === undefined) {
 		throw new Error("No Ethereum wallet detected. Please install MetaMask.");
 	}
@@ -42,10 +43,8 @@ export function createWalletClientWithCheck() {
 	});
 }
 
-export async function connectIssuerWallet(): Promise<
-	ReturnType<typeof createWalletClientWithCheck>
-> {
-	const walletClient = createWalletClientWithCheck();
+async function connectIssuerWallet(): Promise<WalletClient> {
+	const walletClient = createWalletClientWithCheckWinEth();
 	
 	// switch to the chain where we deployed Verifier
 	const currentChainId = await walletClient.getChainId();
@@ -70,7 +69,7 @@ export async function connectIssuerWallet(): Promise<
 // If MetaMask is on another network, 
 // it calls switchChain with automatically falls back to addChain when error UnrecognizedChainId
 export async function connectIssuerWalletAndAccount(): Promise<{
-	walletClient: ReturnType<typeof createWalletClientWithCheck>;
+	walletClient: WalletClient;
 	account: Address;
 }> {
 	const walletClient = await connectIssuerWallet();

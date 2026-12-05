@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { INITIAL_FORM, type DocFormState } from "../types";
 import { IssuedByMe } from "./IssuedByMe";
-import { recordHash, waitForBlockOfTxBeMined } from "../../eth/verifier";
+import * as verifier from "../../eth/verifier";
 import { parseDocHash } from "../../utils/docUtils";
 import { log, runAsyncWithErrCaught } from "../../utils/utils";
 import { handleFileChange, updateForm } from "../helpers";
@@ -31,7 +31,7 @@ export function RecordHashSection({
     }, [connectedAccount]);
 
     function handleRecordHash(): void {
-        void runAsyncWithErrCaught("recordHash", async () => {
+        void runAsyncWithErrCaught("verifier.recordHash", async () => {
             const docHash = parseDocHash(form.docHash);
             if (docHash === null) {
                 alert(INVALID_DOC_HASH_MSG);
@@ -43,13 +43,14 @@ export function RecordHashSection({
                 fileType: form.fileType,
                 description: form.description,
             });
-            const { txHash, issuer } = await recordHash(
+            const { walletClient, account, request } = await verifier.recordHash_simulate(
                 docHash,
                 form.fileType,
                 form.description,
             );
+            const { txHash, issuer } = await verifier.recordHash_real(walletClient, account, request)
             log("Transaction Broadcast (Pending)", { txHash, issuer });
-            const receipt = await waitForBlockOfTxBeMined(txHash);
+            const receipt = await verifier.waitForBlockOfTxBeMined(txHash);
             log("Transaction Mined", { txHash, ...receipt });
         });
     }
