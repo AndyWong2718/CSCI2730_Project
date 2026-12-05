@@ -85,3 +85,17 @@ export async function connectIssuerWalletAndAccount(): Promise<{
 	}
 	return { walletClient, account: addresses[0]! };
 }
+
+export async function disconnectIssuerWallet(): Promise<void> {
+	if (!window.ethereum) {return;}
+
+	const walletClient = createWalletClientWithCheckWinEth();
+	try {
+		await walletClient.request({
+			method: "wallet_revokePermissions",
+			params: [{ eth_accounts: {} }],
+		});
+	} catch {
+		// Older wallets that don't support EIP-2255 will still clear local app state
+	}
+}

@@ -3,7 +3,7 @@ import {
     useState,
     useEffect,
 } from "react";
-import { CONTRACT_ADDRESS } from "./eth/clients";
+import { CONTRACT_ADDRESS, disconnectIssuerWallet } from "./eth/clients";
 import { ACTIVE_CHAIN } from "./eth/config";
 import { connectWalletAndFetchAccountInfo } from "./utils/docUtils";
 import { log } from "./utils/utils.ts";
@@ -25,7 +25,6 @@ export default function App() {
     const [connectedAccount, setConnectedAccount] = useState<string | null>(
         null,
     );
-
     const [isWalletConnected, setIsWalletConnected] = useState(false);
     const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
@@ -49,9 +48,10 @@ export default function App() {
         log("MetaMask Authorized", info);
     }
 
-    function handleDisconnectWallet(): void {
+    async function handleDisconnectWallet(): Promise<void> {
         setConnectedAccount(null);
         setIsWalletConnected(false);
+        await disconnectIssuerWallet();
         log("Wallet Disconnected");
     }
 
