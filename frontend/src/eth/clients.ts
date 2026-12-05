@@ -30,40 +30,7 @@ export const publicClient = createPublicClient({
 	transport: http(env.VITE_RPC_URL),
 });
 
-// Created on demand when an issuer connects MetaMask.
-// Wraps window.ethereum (MetaMask) into a viem WalletClient bound to ACTIVE_CHAIN. 
-// It is called lazily only on write actions so verifiers without MetaMask can still use the app.
-export function createWalletClientWithCheckWinEth(): WalletClient {
-	if (window.ethereum === undefined) {
-		throw new Error("No Ethereum wallet detected. Please install MetaMask.");
-	}
-	return createWalletClient({
-		chain: ACTIVE_CHAIN,
-		transport: custom(window.ethereum),
-	});
-}
 
-async function connectIssuerWallet(): Promise<WalletClient> {
-	const walletClient = createWalletClientWithCheckWinEth();
-	
-	// switch to the chain where we deployed Verifier
-	const currentChainId = await walletClient.getChainId();
-	if (currentChainId !== ACTIVE_CHAIN.id) {
-		try {
-			await walletClient.switchChain({ id: ACTIVE_CHAIN.id });
-		} catch (err) {
-			if (!(isViemBaseError(err) && isUnrecognizedChainError(err))) { 
-				throw err;
-			}
-			// Chain not registered in wallet yet — prompt user to add and switch to it.
-			await walletClient.addChain({ chain: ACTIVE_CHAIN });
-			if ((await walletClient.getChainId()) !== ACTIVE_CHAIN.id) {
-				await walletClient.switchChain({ id: ACTIVE_CHAIN.id });
-			}
-		}
-	}
-	return walletClient;
-}
 // Prompts MetaMask for account authorization (requestAddresses) 
 // and verifies the active chain ID. 
 // If MetaMask is on another network, 
@@ -98,4 +65,39 @@ export async function disconnectIssuerWallet(): Promise<void> {
 	} catch {
 		// Older wallets that don't support EIP-2255 will still clear local app state
 	}
+}
+
+// Created on demand when an issuer connects MetaMask.
+// Wraps window.ethereum (MetaMask) into a viem WalletClient bound to ACTIVE_CHAIN. 
+// It is called lazily only on write actions so verifiers without MetaMask can still use the app.
+function createWalletClientWithCheckWinEth(): WalletClient {
+	if (window.ethereum === undefined) {
+		throw new Error("No Ethereum wallet detected. Please install MetaMask.");
+	}
+	return createWalletClient({
+		chain: ACTIVE_CHAIN,
+		transport: custom(window.ethereum),
+	});
+}
+
+async function connectIssuerWallet(): Promise<WalletClient> {
+	const walletClient = createWalletClientWithCheckWinEth();
+	
+	// switch to the chain where we deployed Verifier
+	const currentChainId = await walletClient.getChainId();
+	if (currentChainId !== ACTIVE_CHAIN.id) {
+		try {
+			await walletClient.switchChain({ id: ACTIVE_CHAIN.id });
+		} catch (err) {
+			if (!(isViemBaseError(err) && isUnrecognizedChainError(err))) { 
+				throw err;
+			}
+			// Chain not registered in wallet yet — prompt user to add and switch to it.
+			await walletClient.addChain({ chain: ACTIVE_CHAIN });
+			if ((await walletClient.getChainId()) !== ACTIVE_CHAIN.id) {
+				await walletClient.switchChain({ id: ACTIVE_CHAIN.id });
+			}
+		}
+	}
+	return walletClient;
 }
