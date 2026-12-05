@@ -1,13 +1,13 @@
-export interface DocFormState {
-    docHash: string;
+import type { DocHash } from "../eth/VerifierTypes/Common";
+
+export type DocInfos = {
+    docHash: DocHash | null;
     fileType: string;
     description: string;
-    issuer: string;
 }
 
-export const INITIAL_FORM: DocFormState = {
-    docHash: "",
+export const DOC_INFOS_INITIAL: DocInfos = {
+    docHash: null,
     fileType: "",
     description: "",
-    issuer: "",
 };
