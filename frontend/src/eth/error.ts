@@ -43,7 +43,12 @@ export function mapVerifierError(err: unknown): string {
 		case "DescriptionTooLong":
 			return "Description exceeds the maximum allowed byte length.";
 		default:
-			return "Unrecognized reverted error.";
+			return (
+                revert.data?.errorName ??
+                revert.reason ??
+                revert.shortMessage ??
+                "Unrecognized reverted error."
+            );
 	}
 }
 

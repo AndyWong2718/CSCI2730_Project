@@ -1,0 +1,61 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_34-7b972b60673ffe5e51abe82722fbb8e307ca673d",
+  "solcVersion": "0.8.34",
+  "solcLongVersion": "0.8.34+commit.80d5c536",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.21.2"
+  },
+  "userSourceNameMap": {
+    "contracts/Verifier.sol": "project/contracts/Verifier.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/DocHash.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ntype DocHash is bytes32;\r\n\r\nusing _MemberFunctions for DocHash global;\r\n\r\nusing {\r\n    _operatorEqual as ==,\r\n    _operatorNotEqual as !=\r\n} for DocHash global;\r\n\r\nlibrary DocHashLib {\r\n\r\nbytes32 internal constant EMPTY_SENTINEL = bytes32(0);\r\n\r\nfunction make(bytes32 rawHash) internal pure returns (DocHash) {\r\n    return DocHash.wrap(rawHash);\r\n}\r\n\r\n} // DocHashLib\r\n\r\nlibrary _MemberFunctions {\r\n\r\nfunction raw(DocHash self) internal pure returns (bytes32) {\r\n    return DocHash.unwrap(self);\r\n}\r\n\r\nfunction isEmpty(DocHash self) internal pure returns (bool) {\r\n    return raw(self) == DocHashLib.EMPTY_SENTINEL;\r\n}\r\n\r\n    \r\n} // _MemberFunctions\r\n\r\nfunction _operatorEqual(DocHash self, DocHash other) pure returns (bool) {\r\n    return DocHash.unwrap(self) == DocHash.unwrap(other);\r\n}\r\n\r\nfunction _operatorNotEqual(DocHash self, DocHash other) pure returns (bool) {\r\n    return !_operatorEqual(self, other);\r\n}\r\n"
+      },
+      "project/contracts/Record.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\nimport {Timestamp} from \"./Timestamp.sol\";\r\n\r\nstruct Record {\r\n    Timestamp timestamp; // (0 sentinel = record does not exist)\r\n    string fileType;     // e.g., \"pdf\", \"png\", or \"application/pdf\"\r\n    string description;  // e.g., \"Official Undergraduate Transcript\"\r\n}\r\n\r\nusing _MemberFunctions for Record global;\r\n\r\nlibrary RecordLib {\r\n\r\nfunction make(\r\n    Timestamp timestamp, \r\n    string memory fileType, \r\n    string memory description\r\n) internal pure returns (Record memory) {\r\n    return Record({\r\n        timestamp: timestamp,\r\n        fileType: fileType,\r\n        description: description\r\n    });\r\n}\r\n\r\n} // RecordLib\r\n\r\nlibrary _MemberFunctions {\r\n\r\n// function isEmpty(Record memory self) internal pure returns (bool) {\r\n//     return self.timestamp.isEmpty();\r\n// }\r\n\r\nfunction isEmpty(Record storage self) internal view returns (bool) {\r\n    return self.timestamp.isEmpty();\r\n}\r\n    \r\n} // _MemberFunctions"
+      },
+      "project/contracts/Timestamp.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ntype Timestamp is uint256;\r\n\r\n// using TimestampLib for Timestamp global;\r\n\r\nusing _MemberFunctions for Timestamp global;\r\nusing {\r\n    _operatorEqual as ==, \r\n    _operatorNotEqual as !=,\r\n    _operatorLessThan as <\r\n} for Timestamp global;\r\n\r\n\r\nlibrary TimestampLib {\r\n\r\nuint256 internal constant EMPTY_SENTINEL = uint256(0);\r\n\r\n/** return Timestamp.wrap(unix); */\r\nfunction make(uint256 unix) internal pure returns (Timestamp) {\r\n    return Timestamp.wrap(unix);\r\n}\r\n\r\nfunction getNow() internal view returns (Timestamp) {\r\n    return make(block.timestamp);\r\n}\r\n\r\n} // TimestampLib\r\n\r\nlibrary _MemberFunctions {\r\n\r\nfunction raw(Timestamp self) internal pure returns (uint256) {\r\n    return Timestamp.unwrap(self);\r\n}\r\n\r\nfunction isEmpty(Timestamp self) internal pure returns (bool) {\r\n    return raw(self) == TimestampLib.EMPTY_SENTINEL;\r\n}\r\n\r\n    \r\n} // _MemberFunctions\r\n\r\nfunction _operatorEqual(Timestamp self, Timestamp other) pure returns (bool) {\r\n    return Timestamp.unwrap(self) == Timestamp.unwrap(other);\r\n}\r\n\r\nfunction _operatorNotEqual(Timestamp self, Timestamp other) pure returns (bool) {\r\n    return Timestamp.unwrap(self) != Timestamp.unwrap(other);\r\n}\r\n\r\nfunction _operatorLessThan(Timestamp self, Timestamp other) pure returns (bool) {\r\n    return Timestamp.unwrap(self) < Timestamp.unwrap(other);\r\n}\r\n\r\n"
+      },
+      "project/contracts/Verifier.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\nimport {DocHash} from \"./DocHash.sol\";\r\nimport {Timestamp, TimestampLib} from \"./Timestamp.sol\";\r\nimport {Record, RecordLib} from \"./Record.sol\";\r\nimport {VerifyResult} from \"./VerifyResult.sol\";\r\n\r\ncontract Verifier {\r\n\r\n    error EmptyDocHash();\r\n    error AlreadyRecorded(DocHash docHash, address issuer);\r\n    error FileTypeTooLong();\r\n    error DescriptionTooLong();\r\n    \r\n    mapping(DocHash => mapping(address => Record)) private records;\r\n\r\n    // // Allows querying all addresses that recorded a given hash without knowing the issuer beforehand\r\n    // mapping(DocHash => address[]) private hashIssuers;\r\n\r\n    uint256 private constant MAX_TYPE_BYTES = 32;\r\n    uint256 private constant MAX_DESC_BYTES = 160;\r\n\r\n    event HashRecorded(\r\n        DocHash indexed docHash,\r\n        address indexed issuer,\r\n        Timestamp timestamp,\r\n        string fileType,\r\n        string description\r\n    );\r\n\r\n    function recordHash(\r\n        DocHash docHash,\r\n        string calldata fileType,\r\n        string calldata description\r\n    ) external {\r\n        if (docHash.isEmpty()) { \r\n            revert EmptyDocHash();\r\n        }\r\n        if (!records[docHash][msg.sender].isEmpty()) { \r\n            revert AlreadyRecorded(docHash, msg.sender);\r\n        }\r\n        if (bytes(fileType).length > MAX_TYPE_BYTES) {\r\n            revert FileTypeTooLong();\r\n        } \r\n        if (bytes(description).length > MAX_DESC_BYTES) { \r\n            revert DescriptionTooLong();\r\n        }\r\n\r\n        Record memory record = RecordLib.make(\r\n            TimestampLib.getNow(),\r\n            fileType,\r\n            description\r\n        );\r\n\r\n        records[docHash][msg.sender] = record;\r\n\r\n        emit HashRecorded(docHash, msg.sender, record.timestamp, record.fileType, record.description);\r\n    }\r\n\r\n    function verifyDoc(\r\n        DocHash docHash,\r\n        address issuer\r\n    ) external view returns (VerifyResult memory) {\r\n        Record storage rec = records[docHash][issuer];\r\n        return VerifyResult({\r\n            isRecorded: !rec.isEmpty(),\r\n            record: rec\r\n        });\r\n    }\r\n\r\n    // function getIssuers(DocHash docHash) external view returns (address[] memory) {\r\n    //     return hashIssuers[docHash];\r\n    // }\r\n}"
+      },
+      "project/contracts/VerifyResult.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\nimport {Record} from \"./Record.sol\";\r\n\r\nstruct VerifyResult {\r\n    bool isRecorded;\r\n    Record record;\r\n}"
+      }
+    }
+  }
+}

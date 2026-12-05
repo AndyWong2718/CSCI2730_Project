@@ -5,6 +5,7 @@ import {
 	http,
 	isAddress,
 	type Address,
+	type WalletClient,
 } from "viem";
 import "viem/window";
 import { isViemBaseError, isUnrecognizedChainError } from "./error";
@@ -32,7 +33,7 @@ export const publicClient = createPublicClient({
 // Created on demand when an issuer connects MetaMask.
 // Wraps window.ethereum (MetaMask) into a viem WalletClient bound to ACTIVE_CHAIN. 
 // It is called lazily only on write actions so verifiers without MetaMask can still use the app.
-export function createWalletClientWithCheck() {
+export function createWalletClientWithCheckWinEth(): WalletClient {
 	if (window.ethereum === undefined) {
 		throw new Error("No Ethereum wallet detected. Please install MetaMask.");
 	}
@@ -42,15 +43,8 @@ export function createWalletClientWithCheck() {
 	});
 }
 
-// Prompts MetaMask for account authorization (requestAddresses) 
-// and verifies the active chain ID. 
-// If MetaMask is on another network, 
-// it calls switchChain with automatically falls back to addChain when error UnrecognizedChainId
-export async function connectIssuerWallet(): Promise<{
-	walletClient: ReturnType<typeof createWalletClientWithCheck>;
-	account: Address;
-}> {
-	const walletClient = createWalletClientWithCheck();
+async function connectIssuerWallet(): Promise<WalletClient> {
+	const walletClient = createWalletClientWithCheckWinEth();
 	
 	// switch to the chain where we deployed Verifier
 	const currentChainId = await walletClient.getChainId();
@@ -68,13 +62,40 @@ export async function connectIssuerWallet(): Promise<{
 			}
 		}
 	}
+	return walletClient;
+}
+// Prompts MetaMask for account authorization (requestAddresses) 
+// and verifies the active chain ID. 
+// If MetaMask is on another network, 
+// it calls switchChain with automatically falls back to addChain when error UnrecognizedChainId
+export async function connectIssuerWalletAndAccount(): Promise<{
+	walletClient: WalletClient;
+	account: Address;
+}> {
+	const walletClient = await connectIssuerWallet();
+
 	// get first account on wallet
-	const addresses = await walletClient.getAddresses();
+	let addresses = await walletClient.getAddresses();
 	if (addresses.length === 0) {
 		await walletClient.requestPermissions({ eth_accounts: {} });
 	}
+	addresses = await walletClient.getAddresses();
 	if (addresses.length === 0) { // still no account available after authorization
 		throw new Error("No account authorized in wallet.");
 	}
 	return { walletClient, account: addresses[0]! };
+}
+
+export async function disconnectIssuerWallet(): Promise<void> {
+	if (!window.ethereum) {return;}
+
+	const walletClient = createWalletClientWithCheckWinEth();
+	try {
+		await walletClient.request({
+			method: "wallet_revokePermissions",
+			params: [{ eth_accounts: {} }],
+		});
+	} catch {
+		// Older wallets that don't support EIP-2255 will still clear local app state
+	}
 }
