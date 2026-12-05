@@ -14,15 +14,17 @@ export function updateForm<S>(
     setForm((prev) => ({ ...prev, ...patch }));
 }
 
-export function handleFileChange<S>(
-    setForm: Dispatch<SetStateAction<S>>,
+export function handleFileChange(
+    updateForm: (
+        patch: Partial<DocFormState>
+    ) => void,
     e: ChangeEvent<HTMLInputElement>,
 ): void {
     const file = e.target.files?.[0];
     if (!file) return;
     void runAsyncWithErrCaught("hashFileSha256", async () => {
         const { filename, bytes, ext, docHash } = await hashLocalFile(file);
-        updateForm(setForm, {
+        updateForm({
             docHash,
             description: "filename: " + filename,
             fileType: ext || "(no file extension)",

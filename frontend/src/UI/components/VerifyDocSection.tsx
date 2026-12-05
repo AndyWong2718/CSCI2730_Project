@@ -1,23 +1,26 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { INITIAL_FORM, type DocFormState } from "../types";
-import { log, pickRecordFields, runAsyncWithErrCaught } from "../../utils/utils";
+import {
+    log,
+    pickRecordFields,
+    runAsyncWithErrCaught,
+} from "../../utils/utils";
 import { parseDocHash, parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
-import { VerifyResultCard, type VerifyOutput, } from "./VerifyResultCard";
+import { VerifyResultCard, type VerifyOutput } from "./VerifyResultCard";
 import { handleFileChange, updateForm } from "../helpers";
 import * as msg from "../messages";
 import "../styles/sections.css";
 
-
 function handleVerifyDoc(
-    form: DocFormState, 
-    setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>
+    form: DocFormState,
+    setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>,
 ): void {
     setVerifyOutput(null);
     void runAsyncWithErrCaught("verifyDoc", async () => {
         const docHash = parseDocHash(form.docHash);
         const validIssuer = parseIssuerAddress(form.issuer);
-        if (docHash === null) { 
+        if (docHash === null) {
             alert(msg.INVALID_DOC_HASH_MSG);
             return;
         }
@@ -28,21 +31,21 @@ function handleVerifyDoc(
         const result = await verifier.verifyDoc(docHash, validIssuer);
         log("verifyDoc Result", result);
         setVerifyOutput({
-            isWithIssuer: true, 
+            isWithIssuer: true,
             verified: result.isRecorded,
-            record: result.record
+            record: result.record,
         });
     });
 }
 
 function handleFindRecordsByHash(
-    form: DocFormState, 
-    setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>
+    form: DocFormState,
+    setVerifyOutput: Dispatch<SetStateAction<VerifyOutput | null>>,
 ): void {
     setVerifyOutput(null);
     void runAsyncWithErrCaught("findRecordsByHash", async () => {
         const docHash = parseDocHash(form.docHash);
-        if (docHash === null) { 
+        if (docHash === null) {
             alert(msg.INVALID_DOC_HASH_MSG);
             return;
         }
@@ -55,12 +58,10 @@ function handleFindRecordsByHash(
             records: pickRecordFields(
                 records,
                 ["issuer", "timestamp", "fileType", "description"],
-                true
-            )
+                true,
+            ),
         });
     });
-    
-
 }
 
 export function VerifyDocSection() {
@@ -79,7 +80,16 @@ export function VerifyDocSection() {
     return (
         <section className="doc-section">
             <h2>Verify Document</h2>
-            <input type="file" onChange={(e) => handleFileChange(setForm, e)} />
+            <input
+                type="file"
+                onChange={(e) =>
+                    handleFileChange(
+                        (patch: Partial<DocFormState>) =>
+                            updateForm(setForm, patch),
+                        e,
+                    )
+                }
+            />
 
             <div className="form-fields">
                 <label className="checkbox-label">
@@ -97,7 +107,9 @@ export function VerifyDocSection() {
                         className="mono-input mono-input--full"
                         placeholder="0x... (66 chars)"
                         value={form.docHash}
-                        onChange={(e) => updateForm(setForm, { docHash: e.target.value })}
+                        onChange={(e) =>
+                            updateForm(setForm, { docHash: e.target.value })
+                        }
                     />
                 </label>
 
@@ -108,7 +120,9 @@ export function VerifyDocSection() {
                             className="mono-input mono-input--full"
                             placeholder="Issuer address (0x...)"
                             value={form.issuer}
-                            onChange={(e) => updateForm(setForm, { issuer: e.target.value })}
+                            onChange={(e) =>
+                                updateForm(setForm, { issuer: e.target.value })
+                            }
                         />
                     </label>
                 )}

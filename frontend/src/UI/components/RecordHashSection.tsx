@@ -1,14 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { INITIAL_FORM, type DocFormState } from "../types";
 import { IssuedByMe } from "./IssuedByMe";
 import * as verifier from "../../eth/verifier";
 import { parseDocHash } from "../../utils/docUtils";
 import { log, runAsyncWithErrCaught } from "../../utils/utils";
-import { handleFileChange, updateForm } from "../helpers";
+import * as helpers from "../helpers";
 import { INVALID_DOC_HASH_MSG } from "../messages";
 import "../styles/sections.css";
 import "../styles/modal.css";
+import type { RecordHashRequest } from "../../eth/VerifierTypes/Request";
+import type { Address, WalletClient } from "viem";
 
+/**
+ * type of infoToPass: {@link recordHash_simulate}
+ */
+type CheckFormResultOk = {
+    ok: true;
+    infoToPass: {
+        walletClient: WalletClient,
+        account: Address,
+        request: RecordHashRequest
+    };
+}
+type CheckFormResultNotOk = {
+    ok: false;
+    infoToPass: undefined;
+}
+type CheckFormResult = CheckFormResultOk | CheckFormResultNotOk;
+const CHECK_FORM_RESULT_INITIAL: CheckFormResultNotOk = { ok: false, infoToPass: undefined };
 
 interface RecordHashSectionProps {
     connectedAccount: string | null;
@@ -17,6 +36,39 @@ interface RecordHashSectionProps {
     onDisconnectWallet: () => void;
 }
 
+
+/**
+ * @returns if succeed, `{walletClient, account, request}` from {@link recordHash_simulate}, else, null
+ */
+async function checkForm(
+    form: DocFormState, 
+    onConnectWallet: RecordHashSectionProps["onConnectWallet"]
+): Promise<{
+    walletClient: WalletClient,
+    account: Address,
+    request: RecordHashRequest
+} | null> {
+    const ret = await runAsyncWithErrCaught("verifier.recordHash", async () => {
+        const docHash = parseDocHash(form.docHash);
+        if (docHash === null) {
+            alert(INVALID_DOC_HASH_MSG);
+            return null;
+        }
+        await onConnectWallet();
+        log("Simulating & Requesting MetaMask Signature...", {
+            docHash,
+            fileType: form.fileType,
+            description: form.description,
+        });
+        const { walletClient, account, request } = await verifier.recordHash_simulate(
+            docHash,
+            form.fileType,
+            form.description,
+        );
+        return { walletClient, account, request };
+    });
+    return ret;
+}
 export function RecordHashSection({
     connectedAccount,
     isWalletConnected,
@@ -25,39 +77,50 @@ export function RecordHashSection({
 }: RecordHashSectionProps) {
     const [form, setForm] = useState<DocFormState>(INITIAL_FORM);
     const [showConfirm, setShowConfirm] = useState(false);
+    const [checkFormResult, setCheckFormResult] = useState<CheckFormResult>(CHECK_FORM_RESULT_INITIAL);
 
     useEffect(() => {
-        updateForm(setForm, { issuer: connectedAccount ?? "" });
+        updateForm({ issuer: connectedAccount ?? "" });
     }, [connectedAccount]);
 
-    function handleRecordHash(): void {
-        void runAsyncWithErrCaught("verifier.recordHash", async () => {
-            const docHash = parseDocHash(form.docHash);
-            if (docHash === null) {
-                alert(INVALID_DOC_HASH_MSG);
-                return;
+    function updateForm(patch: Partial<DocFormState>, invalidate: boolean = true) {
+        helpers.updateForm(setForm, patch);
+        if (invalidate) { setCheckFormResult({ok: false, infoToPass: undefined }); }
+    }
+
+    function handleFileChange(e: ChangeEvent<HTMLInputElement, HTMLInputElement>) {
+        helpers.handleFileChange(
+            (patch: Partial<DocFormState>) => updateForm(patch, true), 
+            e
+        );
+    }
+    
+    async function handleRecordHash(): Promise<void> {
+        if (!checkFormResult.ok) {
+            const tmp = await checkForm(form, onConnectWallet);
+            if (tmp === null) {
+                return; // does not pass the check
             }
-            await onConnectWallet();
-            log("Simulating & Requesting MetaMask Signature...", {
-                docHash,
-                fileType: form.fileType,
-                description: form.description,
+            setCheckFormResult({
+                ok: true,
+                infoToPass: tmp
             });
-            const { walletClient, account, request } = await verifier.recordHash_simulate(
-                docHash,
-                form.fileType,
-                form.description,
-            );
-            const { txHash, issuer } = await verifier.recordHash_real(walletClient, account, request)
+        }
+        setShowConfirm(true);
+    }
+
+    function handleConfirmRecordHash(): void {
+        setShowConfirm(false);
+        if (checkFormResult.ok === false) {
+            return;
+        }
+        void runAsyncWithErrCaught("verifier.recordHash", async () => {
+            const { walletClient, account, request } = (checkFormResult as CheckFormResultOk).infoToPass;
+            const { txHash, issuer } = await verifier.recordHash_real(walletClient, account, request);
             log("Transaction Broadcast (Pending)", { txHash, issuer });
             const receipt = await verifier.waitForBlockOfTxBeMined(txHash);
             log("Transaction Mined", { txHash, ...receipt });
         });
-    }
-
-    function handleConfirmRecord(): void {
-        setShowConfirm(false);
-        handleRecordHash();
     }
 
     return (
@@ -84,7 +147,7 @@ export function RecordHashSection({
             </div>
 
             <div className="file-input-group">
-                <input type="file" onChange={(e) => handleFileChange(setForm, e)} />
+                <input type="file" onChange={(e) => handleFileChange(e)} />
             </div>
 
             <div className="hash-meta">
@@ -116,7 +179,7 @@ export function RecordHashSection({
                     placeholder="File type"
                     value={form.fileType}
                     onChange={(e) =>
-                        updateForm(setForm, { fileType: e.target.value })
+                        updateForm({ fileType: e.target.value })
                     }
                 />
                 <input
@@ -124,12 +187,12 @@ export function RecordHashSection({
                     placeholder="Description"
                     value={form.description}
                     onChange={(e) =>
-                        updateForm(setForm, { description: e.target.value })
+                        updateForm({ description: e.target.value })
                     }
                 />
             </div>
 
-            <button onClick={() => setShowConfirm(true)}> Record Hash</button>
+            <button onClick={handleRecordHash}> Record Hash</button>
 
             <IssuedByMe
                 isWalletConnected={isWalletConnected}
@@ -172,7 +235,7 @@ export function RecordHashSection({
 
                         <div className="modal-actions">
                             <button onClick={() => setShowConfirm(false)}> Cancel </button>
-                            <button onClick={handleConfirmRecord}> Confirm & Record </button>
+                            <button onClick={handleConfirmRecordHash}> Confirm & Record </button>
                         </div>
                     </div>
                 </div>
