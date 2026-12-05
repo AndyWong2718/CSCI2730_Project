@@ -1,7 +1,6 @@
 import {
 	type Address,
 	type Hash,
-	type SimulateContractReturnType,
 	type WalletClient,
 } from "viem";
 import {
