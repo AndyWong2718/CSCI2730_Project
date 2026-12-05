@@ -17,17 +17,20 @@ import type { Address, WalletClient } from "viem";
 type CheckFormResultOk = {
     ok: true;
     infoToPass: {
-        walletClient: WalletClient,
-        account: Address,
-        request: RecordHashRequest
+        walletClient: WalletClient;
+        account: Address;
+        request: RecordHashRequest;
     };
-}
+};
 type CheckFormResultNotOk = {
     ok: false;
     infoToPass: undefined;
-}
+};
 type CheckFormResult = CheckFormResultOk | CheckFormResultNotOk;
-const CHECK_FORM_RESULT_INITIAL: CheckFormResultNotOk = { ok: false, infoToPass: undefined };
+const CHECK_FORM_RESULT_INITIAL: CheckFormResultNotOk = {
+    ok: false,
+    infoToPass: undefined,
+};
 
 interface RecordHashSectionProps {
     connectedAccount: string | null;
@@ -36,17 +39,16 @@ interface RecordHashSectionProps {
     onDisconnectWallet: () => void;
 }
 
-
 /**
  * @returns if succeed, `{walletClient, account, request}` from {@link recordHash_simulate}, else, null
  */
 async function checkForm(
-    form: DocFormState, 
-    onConnectWallet: RecordHashSectionProps["onConnectWallet"]
+    form: DocFormState,
+    onConnectWallet: RecordHashSectionProps["onConnectWallet"],
 ): Promise<{
-    walletClient: WalletClient,
-    account: Address,
-    request: RecordHashRequest
+    walletClient: WalletClient;
+    account: Address;
+    request: RecordHashRequest;
 } | null> {
     const ret = await runAsyncWithErrCaught("verifier.recordHash", async () => {
         const docHash = parseDocHash(form.docHash);
@@ -60,11 +62,12 @@ async function checkForm(
             fileType: form.fileType,
             description: form.description,
         });
-        const { walletClient, account, request } = await verifier.recordHash_simulate(
-            docHash,
-            form.fileType,
-            form.description,
-        );
+        const { walletClient, account, request } =
+            await verifier.recordHash_simulate(
+                docHash,
+                form.fileType,
+                form.description,
+            );
         return { walletClient, account, request };
     });
     return ret;
@@ -77,24 +80,33 @@ export function RecordHashSection({
 }: RecordHashSectionProps) {
     const [form, setForm] = useState<DocFormState>(INITIAL_FORM);
     const [showConfirm, setShowConfirm] = useState(false);
-    const [checkFormResult, setCheckFormResult] = useState<CheckFormResult>(CHECK_FORM_RESULT_INITIAL);
+    const [checkFormResult, setCheckFormResult] = useState<CheckFormResult>(
+        CHECK_FORM_RESULT_INITIAL,
+    );
 
     useEffect(() => {
         updateForm({ issuer: connectedAccount ?? "" });
     }, [connectedAccount]);
 
-    function updateForm(patch: Partial<DocFormState>, invalidate: boolean = true) {
+    function updateForm(
+        patch: Partial<DocFormState>,
+        invalidate: boolean = true,
+    ) {
         helpers.updateForm(setForm, patch);
-        if (invalidate) { setCheckFormResult({ok: false, infoToPass: undefined }); }
+        if (invalidate) {
+            setCheckFormResult({ ok: false, infoToPass: undefined });
+        }
     }
 
-    function handleFileChange(e: ChangeEvent<HTMLInputElement, HTMLInputElement>) {
+    function handleFileChange(
+        e: ChangeEvent<HTMLInputElement, HTMLInputElement>,
+    ) {
         helpers.handleFileChange(
-            (patch: Partial<DocFormState>) => updateForm(patch, true), 
-            e
+            (patch: Partial<DocFormState>) => updateForm(patch, true),
+            e,
         );
     }
-    
+
     async function handleRecordHash(): Promise<void> {
         if (!checkFormResult.ok) {
             const tmp = await checkForm(form, onConnectWallet);
@@ -103,7 +115,7 @@ export function RecordHashSection({
             }
             setCheckFormResult({
                 ok: true,
-                infoToPass: tmp
+                infoToPass: tmp,
             });
         }
         setShowConfirm(true);
@@ -115,8 +127,14 @@ export function RecordHashSection({
             return;
         }
         void runAsyncWithErrCaught("verifier.recordHash", async () => {
-            const { walletClient, account, request } = (checkFormResult as CheckFormResultOk).infoToPass;
-            const { txHash, issuer } = await verifier.recordHash_real(walletClient, account, request);
+            const { walletClient, account, request } = (
+                checkFormResult as CheckFormResultOk
+            ).infoToPass;
+            const { txHash, issuer } = await verifier.recordHash_real(
+                walletClient,
+                account,
+                request,
+            );
             log("Transaction Broadcast (Pending)", { txHash, issuer });
             const receipt = await verifier.waitForBlockOfTxBeMined(txHash);
             log("Transaction Mined", { txHash, ...receipt });
@@ -178,9 +196,7 @@ export function RecordHashSection({
                     className="mono-input"
                     placeholder="File type"
                     value={form.fileType}
-                    onChange={(e) =>
-                        updateForm({ fileType: e.target.value })
-                    }
+                    onChange={(e) => updateForm({ fileType: e.target.value })}
                 />
                 <input
                     className="mono-input"
@@ -234,8 +250,14 @@ export function RecordHashSection({
                         </div>
 
                         <div className="modal-actions">
-                            <button onClick={() => setShowConfirm(false)}> Cancel </button>
-                            <button onClick={handleConfirmRecordHash}> Confirm & Record </button>
+                            <button onClick={() => setShowConfirm(false)}>
+                                {" "}
+                                Cancel{" "}
+                            </button>
+                            <button onClick={handleConfirmRecordHash}>
+                                {" "}
+                                Confirm & Record{" "}
+                            </button>
                         </div>
                     </div>
                 </div>

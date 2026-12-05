@@ -1,10 +1,9 @@
+import { useState, useEffect, type Dispatch, type SetStateAction } from "react";
 import {
-    useState,
-    useEffect,
-    type Dispatch,
-    type SetStateAction,
-} from "react";
-import { log, pickRecordFields, runAsyncWithErrCaught } from "../../utils/utils";
+    log,
+    pickRecordFields,
+    runAsyncWithErrCaught,
+} from "../../utils/utils";
 import { parseIssuerAddress } from "../../utils/docUtils";
 import * as verifier from "../../eth/verifier";
 import * as msg from "../messages";
@@ -16,9 +15,7 @@ interface IssuedByMeProps {
 }
 
 function formatLabel(key: string): string {
-    return key
-        .replace(/([A-Z])/g, " $1")
-        .replace(/^./, (c) => c.toUpperCase());
+    return key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 }
 
 function formatValue(key: string, value: unknown): string {
@@ -54,10 +51,10 @@ function handleFindRecordsByIssuer(
         log(`findRecordsByIssuer (${records.length} found)`, records);
         setRecords(
             pickRecordFields(
-                records, 
+                records,
                 ["docHash", "timestamp", "fileType", "description"],
-                true
-            )
+                true,
+            ),
         );
     });
 }
@@ -104,7 +101,10 @@ export function IssuedByMe({ isWalletConnected, issuer }: IssuedByMeProps) {
                         {records.map((record, index) => (
                             <div key={index} className="record-card__item">
                                 {Object.entries(record).map(([key, value]) => (
-                                    <div key={key} className="record-card__field">
+                                    <div
+                                        key={key}
+                                        className="record-card__field"
+                                    >
                                         <strong>{formatLabel(key)}: </strong>
                                         <span>{formatValue(key, value)}</span>
                                     </div>
@@ -116,5 +116,4 @@ export function IssuedByMe({ isWalletConnected, issuer }: IssuedByMeProps) {
             )}
         </div>
     );
-
 }

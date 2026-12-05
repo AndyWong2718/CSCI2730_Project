@@ -10,7 +10,7 @@ export type VerifyOutputWithIssuer = {
 export type VerifyOutputWithoutIssuer = {
     isWithIssuer: false;
     verified: boolean;
-    records: ({issuer: Address} | VrRecord)[];
+    records: ({ issuer: Address } | VrRecord)[];
 };
 
 export type VerifyOutput = VerifyOutputWithIssuer | VerifyOutputWithoutIssuer;
@@ -20,9 +20,7 @@ export type VerifyResultCardProps = {
 };
 
 function formatLabel(key: string): string {
-    return key
-        .replace(/([A-Z])/g, " $1")
-        .replace(/^./, (c) => c.toUpperCase());
+    return key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 }
 
 function formatValue(key: string, value: unknown): string {
@@ -48,8 +46,10 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
     }
 
     const records = output.isWithIssuer
-        ? (output.record ? [output.record] : [])
-        : (output.records);
+        ? output.record
+            ? [output.record]
+            : []
+        : output.records;
 
     return (
         <div
@@ -87,5 +87,4 @@ export function VerifyResultCard({ output }: VerifyResultCardProps) {
             )}
         </div>
     );
-
 }
